@@ -481,7 +481,7 @@ body {
 .pillar-card h3 { color: var(--logo-blue-dark); margin-bottom: 10px; }
 
 /* =========================================
-   GALERI TICKER, PENCARIAN & FILTER
+   GALERI TICKER, PENCARIAN, FILTER & 2 MODE
 ========================================= */
 .gallery-controls {
     max-width: 650px;
@@ -522,7 +522,7 @@ body {
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
+    margin-bottom: 15px;
 }
 
 .filter-btn {
@@ -541,13 +541,12 @@ body {
     color: var(--white);
 }
 
-/* =========================================
-   TOMBOL PENGALIH 2 MODE GALERI
-========================================= */
+/* Tombol Pengalih 2 Mode Galeri */
 .view-mode-buttons {
     display: flex;
     justify-content: center;
     gap: 10px;
+    margin-top: 15px;
 }
 
 .view-btn {
@@ -600,7 +599,7 @@ body {
     100% { transform: translateY(-50%); }
 }
 
-/* MODE 2: TAMPILAN GRID STATIS */
+/* Mode 2: Tampilan Grid Statis */
 .gallery-ticker-container.grid-mode {
     height: auto;
     overflow: visible;
@@ -967,4 +966,7 @@ input:checked + .slider:before { transform: translateX(24px); }
     right: 15px;
     background: var(--white);
     border: none;
-    width
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    fon
