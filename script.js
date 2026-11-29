@@ -43,7 +43,7 @@ window.addEventListener('load', revealOnScroll);
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
-let currentGalleryViewMode = 'ticker'; // Default: 'ticker' (berjalan) atau 'grid' (statis)
+let currentGalleryViewMode = 'ticker'; // 'ticker' (berjalan) atau 'grid' (statis)
 
 function switchGalleryMode(mode) {
     currentGalleryViewMode = mode;
@@ -97,7 +97,7 @@ function renderTickerItems(data) {
         return;
     }
 
-    // Jika Mode Grid: tampilkan asli (1x). Jika Mode Ticker: duplikasi agar looping mulus.
+    // Jika Mode Ticker: duplikasi agar infinite scroll mulus. Jika Mode Grid: tampilkan 1x saja.
     let itemsToRender = data;
     if (currentGalleryViewMode === 'ticker') {
         itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
@@ -214,7 +214,7 @@ async function likePhoto(rowIndex, buttonElement) {
     }
 
     const formData = new URLSearchParams();
-    formData.append('type', 'like'); 
+    formData.append('type', 'like');
     formData.append('rowIndex', rowIndex);
 
     try {
@@ -511,7 +511,6 @@ if (aspirasiForm) {
     });
 }
 
-// Inisialisasi galeri ticker dan papan rangking saat halaman dimuat
 window.addEventListener('load', () => {
     loadDynamicGalleryTicker();
     displayLeaderboard();
