@@ -131,7 +131,7 @@
         </div>
     </section>
 
-    <!-- GALERI KEGIATAN DENGAN 2 MODE -->
+    <!-- GALERI KEGIATAN (2 MODE: TICKER & GRID) -->
     <section id="galeri" class="section bg-soft-blue">
         <div class="container">
             <div class="section-header reveal">
@@ -140,7 +140,7 @@
                 <p>Jelajahi berbagai program kerja serta dokumentasi kegiatan di sini.</p>
             </div>
 
-            <!-- Kolom Pencarian & Tombol Filter Kategori -->
+            <!-- Kolom Pencarian, Tombol Filter Kategori & Tombol Pengalih Mode -->
             <div class="gallery-controls reveal">
                 <div class="search-input-wrapper">
                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -151,8 +151,7 @@
                     <button class="filter-btn" data-filter="Proker">Program Kerja</button>
                     <button class="filter-btn" data-filter="Dokumentasi Kegiatan">Dokumentasi Kegiatan</button>
                 </div>
-
-                <!-- TOMBOL PENGALIH 2 MODE GALERI -->
+                <!-- Tombol Pengalih 2 Mode Galeri -->
                 <div class="view-mode-buttons">
                     <button class="view-btn active" id="btnTickerView" onclick="switchGalleryMode('ticker')">
                         <i class="fa-solid fa-arrows-up-down"></i> Mode Berjalan
@@ -163,7 +162,7 @@
                 </div>
             </div>
 
-            <!-- Area Kontainer Galeri (Mendukung Ticker & Grid) -->
+            <!-- Area Kontainer Galeri -->
             <div class="gallery-ticker-container reveal" id="galleryContainer">
                 <div class="gallery-track" id="galleryTrack">
                     <p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px;">Memuat galeri...</p>
@@ -211,7 +210,7 @@
                         <button class="btn-outline" style="margin-top: 12px; width: 100%;" onclick="startGame()"><i class="fa-solid fa-rotate-right"></i> Main Lagi</button>
                     </div>
 
-                    <!-- PAPAN RANGKING SELALU MUNCUL -->
+                    <!-- PAPAN RANGKING -->
                     <div id="persistentLeaderboard" style="margin-top: 25px; padding-top: 20px; border-top: 1.5px solid var(--sky-200); text-align: left;">
                         <h4 style="color: var(--logo-blue-dark); margin-bottom: 10px; font-size: 1rem;"><i class="fa-solid fa-ranking-star text-gold"></i> Papan Rangking (Top Skor)</h4>
                         <ul id="leaderboardList" style="list-style: none; padding: 0; font-size: 0.9rem;">
