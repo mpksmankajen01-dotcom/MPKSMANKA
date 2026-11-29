@@ -36,7 +36,7 @@
                 <i class="fa-solid fa-bars"></i>
             </button>
         </div>
-    </nav> -->
+    </nav>
 
     <!-- HERO SECTION -->
     <header id="beranda" class="hero">
@@ -131,7 +131,7 @@
         </div>
     </section>
 
-    <!-- GALERI KEGIATAN TICKER -->
+    <!-- GALERI KEGIATAN DENGAN 2 MODE -->
     <section id="galeri" class="section bg-soft-blue">
         <div class="container">
             <div class="section-header reveal">
@@ -151,9 +151,19 @@
                     <button class="filter-btn" data-filter="Proker">Program Kerja</button>
                     <button class="filter-btn" data-filter="Dokumentasi Kegiatan">Dokumentasi Kegiatan</button>
                 </div>
+
+                <!-- TOMBOL PENGALIH 2 MODE GALERI -->
+                <div class="view-mode-buttons">
+                    <button class="view-btn active" id="btnTickerView" onclick="switchGalleryMode('ticker')">
+                        <i class="fa-solid fa-arrows-up-down"></i> Mode Berjalan
+                    </button>
+                    <button class="view-btn" id="btnGridView" onclick="switchGalleryMode('grid')">
+                        <i class="fa-solid fa-grip"></i> Mode Grid
+                    </button>
+                </div>
             </div>
 
-            <!-- Area Ticker Galeri Berjalan Mulus -->
+            <!-- Area Kontainer Galeri (Mendukung Ticker & Grid) -->
             <div class="gallery-ticker-container reveal" id="galleryContainer">
                 <div class="gallery-track" id="galleryTrack">
                     <p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px;">Memuat galeri...</p>
