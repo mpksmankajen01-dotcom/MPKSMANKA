@@ -481,7 +481,7 @@ body {
 .pillar-card h3 { color: var(--logo-blue-dark); margin-bottom: 10px; }
 
 /* =========================================
-   GALERI TICKER, PENCARIAN, FILTER & 2 MODE
+   GALERI TICKER, PENCARIAN & FILTER
 ========================================= */
 .gallery-controls {
     max-width: 650px;
@@ -522,7 +522,7 @@ body {
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 }
 
 .filter-btn {
@@ -546,7 +546,6 @@ body {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-top: 15px;
 }
 
 .view-btn {
@@ -969,4 +968,5 @@ input:checked + .slider:before { transform: translateX(24px); }
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    fon
+    font-size: 1.1rem;
+    cursor: po
