@@ -39,31 +39,11 @@ window.addEventListener('scroll', revealOnScroll);
 window.addEventListener('load', revealOnScroll);
 
 // =========================================
-// 3. GALERI TICKER, GRID, FILTER, PENCARIAN & LIKE
+// 3. GALERI TICKER / GRID, FILTER, PENCARIAN & LIKE
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
-let currentGalleryViewMode = 'ticker'; // 'ticker' (berjalan) atau 'grid' (statis)
-
-function switchGalleryMode(mode) {
-    currentGalleryViewMode = mode;
-
-    const container = document.getElementById('galleryContainer');
-    const btnTicker = document.getElementById('btnTickerView');
-    const btnGrid = document.getElementById('btnGridView');
-
-    if (mode === 'grid') {
-        if (container) container.classList.add('grid-mode');
-        if (btnGrid) btnGrid.classList.add('active');
-        if (btnTicker) btnTicker.classList.remove('active');
-    } else {
-        if (container) container.classList.remove('grid-mode');
-        if (btnTicker) btnTicker.classList.add('active');
-        if (btnGrid) btnGrid.classList.remove('active');
-    }
-
-    applyGalleryFilters();
-}
+let currentGalleryMode = 'ticker'; // Mode awal: 'ticker' atau 'grid'
 
 async function loadDynamicGalleryTicker() {
     const galleryTrack = document.getElementById('galleryTrack');
@@ -86,6 +66,29 @@ async function loadDynamicGalleryTicker() {
     }
 }
 
+// Fungsi untuk mengganti mode Galeri (Ticker vs Grid)
+function switchGalleryMode(mode) {
+    currentGalleryMode = mode;
+    const container = document.getElementById('galleryContainer');
+    const tickerBtn = document.getElementById('tickerModeBtn');
+    const gridBtn = document.getElementById('gridModeBtn');
+
+    if (!container) return;
+
+    if (mode === 'grid') {
+        container.classList.add('grid-mode');
+        if (gridBtn) gridBtn.classList.add('active');
+        if (tickerBtn) tickerBtn.classList.remove('active');
+    } else {
+        container.classList.remove('grid-mode');
+        if (tickerBtn) tickerBtn.classList.add('active');
+        if (gridBtn) gridBtn.classList.remove('active');
+    }
+
+    applyGalleryFilters();
+}
+
+// Render item ke ticker atau grid
 function renderTickerItems(data) {
     const galleryTrack = document.getElementById('galleryTrack');
     if (!galleryTrack) return;
@@ -93,13 +96,13 @@ function renderTickerItems(data) {
     galleryTrack.innerHTML = "";
 
     if (data.length === 0) {
-        galleryTrack.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px; grid-column: 1 / -1;">Tidak ada foto yang cocok dengan pencarian.</p>`;
+        galleryTrack.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px;">Tidak ada foto yang cocok dengan pencarian.</p>`;
         return;
     }
 
-    // Jika Mode Ticker: duplikasi agar infinite scroll mulus. Jika Mode Grid: tampilkan 1x saja.
+    // Jika mode Ticker, duplikat data agar animasi berjalan mulus. Jika Grid, tampilkan apa adanya.
     let itemsToRender = data;
-    if (currentGalleryViewMode === 'ticker') {
+    if (currentGalleryMode === 'ticker') {
         itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
     }
 
@@ -110,7 +113,7 @@ function renderTickerItems(data) {
         const desc = item.Deskripsi || "";
         const img = item.LinkGambar || "LOGO MPK.png";
         const likes = item.Likes || 0;
-        const rowIndex = item.rowIndex;
+        const rowIndex = item.rowIndex; 
 
         const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Dokumentasi Kegiatan';
 
@@ -214,7 +217,7 @@ async function likePhoto(rowIndex, buttonElement) {
     }
 
     const formData = new URLSearchParams();
-    formData.append('type', 'like');
+    formData.append('type', 'like'); 
     formData.append('rowIndex', rowIndex);
 
     try {
@@ -417,7 +420,7 @@ async function displayLeaderboard() {
         leaderboardList.innerHTML = "";
         leaderboard.slice(0, 5).forEach((item, index) => {
             const li = document.createElement('li');
-            li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1px solid var(--sky-200); font-weight: 600;";
+            li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1.5px solid var(--sky-200); font-weight: 600;";
             li.innerHTML = `<span>#${index + 1} ${item.name}</span> <span class="text-blue">${item.score} Soal Benar</span>`;
             leaderboardList.appendChild(li);
         });
@@ -428,7 +431,7 @@ async function displayLeaderboard() {
 }
 
 // =========================================
-// 6. FORM ASPIRASI & KIRIM KE GOOGLE SHEETS
+// 6. FORM ASPIRASI
 // =========================================
 const anonToggle = document.getElementById('anonToggle');
 const identityFields = document.getElementById('identityFields');
@@ -511,6 +514,7 @@ if (aspirasiForm) {
     });
 }
 
+// Inisialisasi Saat Halaman Dimuat
 window.addEventListener('load', () => {
     loadDynamicGalleryTicker();
     displayLeaderboard();
