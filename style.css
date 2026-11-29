@@ -522,7 +522,6 @@ body {
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
 }
 
 .filter-btn {
@@ -546,6 +545,7 @@ body {
     display: flex;
     justify-content: center;
     gap: 10px;
+    margin-top: 16px;
 }
 
 .view-btn {
@@ -569,7 +569,7 @@ body {
     box-shadow: var(--shadow-gold);
 }
 
-/* Kontainer Ticker Vertikal (Mode Berjalan) */
+/* Kontainer Ticker Vertikal */
 .gallery-ticker-container {
     position: relative;
     height: 1000px;
@@ -598,7 +598,7 @@ body {
     100% { transform: translateY(-50%); }
 }
 
-/* Mode 2: Tampilan Grid Statis */
+/* Mode 2: Grid Statis */
 .gallery-ticker-container.grid-mode {
     height: auto;
     overflow: visible;
@@ -969,4 +969,5 @@ input:checked + .slider:before { transform: translateX(24px); }
     height: 36px;
     border-radius: 50%;
     font-size: 1.1rem;
-    cursor: po
+    cursor: pointer;
+    box-shadow: 0 4px
