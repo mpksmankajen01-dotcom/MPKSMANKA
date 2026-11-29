@@ -44,7 +44,7 @@ body {
 .hidden { display: none !important; }
 
 /* =========================================
-   NAVBAR
+   NAVBAR & HAMBURGER FIX
 ========================================= */
 .navbar {
     position: fixed;
@@ -481,18 +481,25 @@ body {
 .pillar-card h3 { color: var(--logo-blue-dark); margin-bottom: 10px; }
 
 /* =========================================
-   GALERI TICKER, PENCARIAN & FILTER
+   GALERI (2 MODE: TICKER VS GRID)
 ========================================= */
 .gallery-controls {
-    max-width: 650px;
+    max-width: 750px;
     margin: 0 auto 30px;
+}
+
+.gallery-top-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
 }
 
 .search-input-wrapper {
     position: relative;
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
+    flex: 1;
 }
 
 .search-input-wrapper i {
@@ -515,6 +522,38 @@ body {
 
 .search-input-wrapper input:focus {
     border-color: var(--logo-blue);
+}
+
+/* Tombol Mode Tampilan */
+.view-mode-toggle {
+    display: flex;
+    background: var(--white);
+    border: 1.5px solid var(--sky-200);
+    border-radius: 50px;
+    padding: 4px;
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+}
+
+.mode-btn {
+    background: none;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+}
+
+.mode-btn.active {
+    background: var(--logo-blue);
+    color: var(--white);
+    box-shadow: 0 4px 12px rgba(27, 107, 179, 0.25);
 }
 
 .filter-buttons {
@@ -540,36 +579,7 @@ body {
     color: var(--white);
 }
 
-/* Tombol Pengalih 2 Mode Galeri */
-.view-mode-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 16px;
-}
-
-.view-btn {
-    padding: 8px 18px;
-    border-radius: 50px;
-    border: 1.5px solid var(--logo-gold);
-    background: var(--white);
-    color: var(--logo-blue-dark);
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.view-btn.active, .view-btn:hover {
-    background: var(--logo-gold);
-    color: var(--logo-blue-dark);
-    box-shadow: var(--shadow-gold);
-}
-
-/* Kontainer Ticker Vertikal */
+/* Kontainer Galeri Mode Ticker (Default) */
 .gallery-ticker-container {
     position: relative;
     height: 1000px;
@@ -598,22 +608,23 @@ body {
     100% { transform: translateY(-50%); }
 }
 
-/* Mode 2: Grid Statis */
+/* Styling Khusus Mode Grid */
 .gallery-ticker-container.grid-mode {
-    height: auto;
-    overflow: visible;
+    height: auto !important;
+    max-height: 750px;
+    overflow-y: auto;
     background: transparent;
     border: none;
     box-shadow: none;
+    padding: 5px;
 }
 
 .gallery-ticker-container.grid-mode .gallery-track {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    padding: 0;
+    gap: 20px;
     animation: none !important;
-    transform: none !important;
+    padding: 0;
 }
 
 .ticker-card {
@@ -688,7 +699,7 @@ body {
 }
 
 /* =========================================
-   MINI GAME SPEED MATH STYLING
+   MINI GAME SPEED MATH
 ========================================= */
 .game-container {
     max-width: 750px;
@@ -761,7 +772,7 @@ body {
 }
 
 /* =========================================
-   RUANG ASPIRASI TERPUSAT (PRIVAT)
+   RUANG ASPIRASI & CURHAT
 ========================================= */
 .aspirasi-single-wrapper {
     max-width: 680px;
@@ -962,12 +973,4 @@ input:checked + .slider:before { transform: translateX(24px); }
 .modal-close {
     position: absolute;
     top: 15px;
-    right: 15px;
-    background: var(--white);
-    border: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 1.1rem;
-    cursor: pointer;
-    box-shadow: 0 4px
+    rig
