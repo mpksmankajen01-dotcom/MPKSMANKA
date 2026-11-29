@@ -608,7 +608,7 @@ body {
     100% { transform: translateY(-50%); }
 }
 
-/* Mode Grid Terbuka (Tanpa Tertutup Kontainer) */
+/* Mode Grid Terbuka Tanpa Batas Kontainer */
 .gallery-ticker-container.grid-mode {
     height: auto !important;
     max-height: none !important;
@@ -616,7 +616,7 @@ body {
     background: transparent;
     border: none;
     box-shadow: none;
-    padding: 5px 0;
+    padding: 0;
 }
 
 .gallery-ticker-container.grid-mode .gallery-track {
@@ -990,7 +990,7 @@ input:checked + .slider:before { transform: translateX(24px); }
 .modal-body h3 { color: var(--logo-blue-dark); margin-bottom: 8px; }
 
 /* =========================================
-   ANIMASI & RESPONSIVE (MOBILE FIX)
+   ANIMASI & RESPONSIVE (MOBILE & GRID FIX)
 ========================================= */
 .reveal {
     opacity: 0;
