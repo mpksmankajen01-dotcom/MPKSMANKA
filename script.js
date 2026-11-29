@@ -39,10 +39,31 @@ window.addEventListener('scroll', revealOnScroll);
 window.addEventListener('load', revealOnScroll);
 
 // =========================================
-// 3. GALERI TICKER, FILTER, PENCARIAN & LIKE
+// 3. GALERI 2 MODE (TICKER & GRID), FILTER, PENCARIAN & LIKE
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
+let currentGalleryViewMode = 'ticker'; // Default: 'ticker' (berjalan) atau 'grid' (statis)
+
+function switchGalleryMode(mode) {
+    currentGalleryViewMode = mode;
+
+    const container = document.getElementById('galleryContainer');
+    const btnTicker = document.getElementById('btnTickerView');
+    const btnGrid = document.getElementById('btnGridView');
+
+    if (mode === 'grid') {
+        if (container) container.classList.add('grid-mode');
+        if (btnGrid) btnGrid.classList.add('active');
+        if (btnTicker) btnTicker.classList.remove('active');
+    } else {
+        if (container) container.classList.remove('grid-mode');
+        if (btnTicker) btnTicker.classList.add('active');
+        if (btnGrid) btnGrid.classList.remove('active');
+    }
+
+    applyGalleryFilters();
+}
 
 async function loadDynamicGalleryTicker() {
     const galleryTrack = document.getElementById('galleryTrack');
@@ -65,7 +86,7 @@ async function loadDynamicGalleryTicker() {
     }
 }
 
-// Render item ke ticker (diduplikasi agar infinite scroll mulus)
+// Render item galeri (menyesuaikan mode ticker atau grid)
 function renderTickerItems(data) {
     const galleryTrack = document.getElementById('galleryTrack');
     if (!galleryTrack) return;
@@ -73,11 +94,15 @@ function renderTickerItems(data) {
     galleryTrack.innerHTML = "";
 
     if (data.length === 0) {
-        galleryTrack.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px;">Tidak ada foto yang cocok dengan pencarian.</p>`;
+        galleryTrack.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px; grid-column: 1 / -1;">Tidak ada foto yang cocok dengan pencarian.</p>`;
         return;
     }
 
-    const itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
+    // Jika Mode Grid: tampilkan data asli (1x). Jika Mode Ticker: duplikasi agar animasi looping mulus.
+    let itemsToRender = data;
+    if (currentGalleryViewMode === 'ticker') {
+        itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
+    }
 
     itemsToRender.forEach((item) => {
         const title = item.Judul || "Kegiatan MPK";
@@ -86,7 +111,7 @@ function renderTickerItems(data) {
         const desc = item.Deskripsi || "";
         const img = item.LinkGambar || "LOGO MPK.png";
         const likes = item.Likes || 0;
-        const rowIndex = item.rowIndex; // Nomor baris asli di Google Sheets
+        const rowIndex = item.rowIndex;
 
         const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Dokumentasi Kegiatan';
 
@@ -184,14 +209,13 @@ async function likePhoto(rowIndex, buttonElement) {
     currentLikes++;
     countSpan.textContent = currentLikes;
 
-    // Update nilai likes di memori lokal agar filter tetap sinkron
     const targetItem = globalGalleryData.find(item => item.rowIndex === rowIndex);
     if (targetItem) {
         targetItem.Likes = currentLikes;
     }
 
     const formData = new URLSearchParams();
-    formData.append('type', 'like'); // Huruf kecil agar cocok dengan Apps Script
+    formData.append('type', 'like'); 
     formData.append('rowIndex', rowIndex);
 
     try {
@@ -488,7 +512,7 @@ if (aspirasiForm) {
     });
 }
 
-// Inisialisasi galeri ticker dan papan rangking saat halaman dimuat
+// Inisialisasi galeri dan papan rangking saat halaman dimuat
 window.addEventListener('load', () => {
     loadDynamicGalleryTicker();
     displayLeaderboard();
