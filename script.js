@@ -62,7 +62,7 @@ async function loadDynamicGalleryTicker() {
         }
     } catch (error) {
         console.error("Gagal memuat galeri:", error);
-        galleryTrack.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 40px;">Gagal memuat galeri dari Google Sheets.</p>`;
+        galleryTrack.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 40px;">Gagal memuat galeri.</p>`;
     }
 }
 
