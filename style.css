@@ -598,7 +598,6 @@ body {
     animation: scrollUp 30s linear infinite;
 }
 
-.gallery-ticker-container:hover .gallery-track,
 .gallery-track.paused {
     animation-play-state: paused;
 }
