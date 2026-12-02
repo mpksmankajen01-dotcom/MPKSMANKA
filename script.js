@@ -194,7 +194,7 @@ function spawnModalEmojis() {
     if (!modalContent) return;
 
     const rect = modalContent.getBoundingClientRect();
-    const count = 8; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
+    const count = 15; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
     const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
 
     for (let i = 0; i < count; i++) {
