@@ -965,9 +965,16 @@ input:checked + .slider:before { transform: translateX(24px); }
     border-radius: 22px;
     max-width: 550px;
     width: 100%;
-    overflow: hidden;
+    overflow: visible; /* Diubah agar emoji di pinggir luar kotak terlihat */
     position: relative;
     border: 2px solid var(--logo-gold);
+}
+
+.modal-content img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 20px 20px 0 0; /* Mengikuti sudut lengkung modal */
 }
 
 .modal-close {
@@ -982,11 +989,31 @@ input:checked + .slider:before { transform: translateX(24px); }
     font-size: 1.1rem;
     cursor: pointer;
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    z-index: 5;
 }
 
-.modal-content img { width: 100%; height: 260px; object-fit: cover; }
 .modal-body { padding: 24px; }
 .modal-body h3 { color: var(--logo-blue-dark); margin-bottom: 8px; }
+
+/* Emoji Acak di Pinggir Kotak Modal */
+.modal-edge-emoji {
+    position: absolute;
+    font-size: 1.45rem;
+    pointer-events: none;
+    z-index: 2010;
+    animation: popEmoji 0.4s ease-out, floatEmoji 2.8s ease-in-out 0.4s infinite alternate;
+}
+
+@keyframes popEmoji {
+    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+    80% { transform: scale(1.2) rotate(8deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes floatEmoji {
+    0% { transform: translate(0px, 0px) rotate(0deg); }
+    100% { transform: translate(4px, -8px) rotate(12deg); }
+}
 
 /* =========================================
    ANIMASI & RESPONSIVE (MOBILE & GRID FIX)
