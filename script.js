@@ -185,7 +185,7 @@ const modalDate = document.getElementById('modalDate');
 const modalTitle = document.getElementById('modalTitle');
 const modalDesc = document.getElementById('modalDesc');
 
-const modalEmojis = ['⭐', '💙', '✨', '🔥', '💡', '🎉', '🌟', '🤍', '💛', '📸'];
+const modalEmojis = ['⭐', '💙', '✨', '🔥', '🌟', '🤍', '💛', '📸'];
 
 function spawnModalEmojis() {
     document.querySelectorAll('.modal-edge-emoji').forEach(el => el.remove());
