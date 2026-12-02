@@ -194,33 +194,66 @@ function spawnModalEmojis() {
     if (!modalContent) return;
 
     const rect = modalContent.getBoundingClientRect();
-    const count = 15; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
+    const count = 8; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
+    const minDistance = 48; // Jarak minimal antar emoji (dalam px) agar tidak menumpuk
+    const placedPositions = [];
     const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
 
     for (let i = 0; i < count; i++) {
+        let posX = 0;
+        let posY = 0;
+        let foundSpot = false;
+
+        for (let attempt = 0; attempt < 25; attempt++) {
+            const side = Math.floor(Math.random() * 4);
+
+            if (side === 0) { // Atas
+                posX = Math.random() * Math.max(20, rect.width - 24);
+                posY = -16;
+            } else if (side === 1) { // Bawah
+                posX = Math.random() * Math.max(20, rect.width - 24);
+                posY = rect.height - 10;
+            } else if (side === 2) { // Kiri
+                posX = -16;
+                posY = Math.random() * Math.max(20, rect.height - 24);
+            } else { // Kanan
+                posX = rect.width - 10;
+                posY = Math.random() * Math.max(20, rect.height - 24);
+            }
+
+            const isTooClose = placedPositions.some(p => {
+                const dx = p.x - posX;
+                const dy = p.y - posY;
+                return Math.hypot(dx, dy) < minDistance;
+            });
+
+            if (!isTooClose) {
+                foundSpot = true;
+                break;
+            }
+        }
+
+        if (!foundSpot) continue;
+
+        placedPositions.push({ x: posX, y: posY });
+
         const span = document.createElement('span');
         span.className = 'modal-edge-emoji';
         span.textContent = shuffled[i % shuffled.length];
 
-        const side = Math.floor(Math.random() * 4);
-        let posX, posY;
-
-        if (side === 0) { // Atas
-            posX = Math.random() * rect.width;
-            posY = -15;
-        } else if (side === 1) { // Bawah
-            posX = Math.random() * rect.width;
-            posY = rect.height - 10;
-        } else if (side === 2) { // Kiri
-            posX = -15;
-            posY = Math.random() * rect.height;
-        } else { // Kanan
-            posX = rect.width - 10;
-            posY = Math.random() * rect.height;
-        }
+        const dx = ((Math.random() * 14) - 7).toFixed(1);
+        const dy = (-4 - Math.random() * 10).toFixed(1);
+        const rot = ((Math.random() * 32) - 16).toFixed(1);
+        const dur = (2 + Math.random() * 2.2).toFixed(2);
+        const delay = (Math.random() * 0.8).toFixed(2);
 
         span.style.left = `${posX}px`;
         span.style.top = `${posY}px`;
+        span.style.setProperty('--dx', `${dx}px`);
+        span.style.setProperty('--dy', `${dy}px`);
+        span.style.setProperty('--rot', `${rot}deg`);
+        span.style.setProperty('--dur', `${dur}s`);
+        span.style.setProperty('--delay', `${delay}s`);
 
         modalContent.appendChild(span);
     }
