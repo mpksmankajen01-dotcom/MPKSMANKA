@@ -177,13 +177,54 @@ function handleCardClick(title, date, desc, img) {
 }
 
 // =========================================
-// 4. MODAL DETAIL FOTO GALERI & LIKE
+// 4. MODAL DETAIL FOTO GALERI, EMOJI ACAK & LIKE
 // =========================================
 const photoModal = document.getElementById('photoModal');
 const modalImg = document.getElementById('modalImg');
 const modalDate = document.getElementById('modalDate');
 const modalTitle = document.getElementById('modalTitle');
 const modalDesc = document.getElementById('modalDesc');
+
+const modalEmojis = ['⭐', '💙', '✨', '🔥', '💡', '🎉', '🌟', '🤍', '💛', '📸'];
+
+function spawnModalEmojis() {
+    document.querySelectorAll('.modal-edge-emoji').forEach(el => el.remove());
+
+    const modalContent = document.querySelector('.modal-content');
+    if (!modalContent) return;
+
+    const rect = modalContent.getBoundingClientRect();
+    const count = 8; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
+    const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
+
+    for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'modal-edge-emoji';
+        span.textContent = shuffled[i % shuffled.length];
+
+        const side = Math.floor(Math.random() * 4);
+        let posX, posY;
+
+        if (side === 0) { // Atas
+            posX = Math.random() * rect.width;
+            posY = -15;
+        } else if (side === 1) { // Bawah
+            posX = Math.random() * rect.width;
+            posY = rect.height - 10;
+        } else if (side === 2) { // Kiri
+            posX = -15;
+            posY = Math.random() * rect.height;
+        } else { // Kanan
+            posX = rect.width - 10;
+            posY = Math.random() * rect.height;
+        }
+
+        span.style.left = `${posX}px`;
+        span.style.top = `${posY}px`;
+
+        modalContent.appendChild(span);
+    }
+}
 
 function openModal(title, date, desc, imgSrc) {
     if (modalTitle && modalDate && modalDesc && modalImg && photoModal) {
@@ -192,11 +233,14 @@ function openModal(title, date, desc, imgSrc) {
         modalDesc.textContent = desc;
         modalImg.src = imgSrc;
         photoModal.classList.add('active');
+
+        setTimeout(spawnModalEmojis, 50);
     }
 }
 
 function forceCloseModal() {
     if (photoModal) photoModal.classList.remove('active');
+    document.querySelectorAll('.modal-edge-emoji').forEach(el => el.remove());
     const track = document.getElementById('galleryTrack');
     if (track) track.classList.remove('paused'); 
 }
