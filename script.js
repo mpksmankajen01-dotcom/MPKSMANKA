@@ -1,6 +1,7 @@
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec"; 
 const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec"; 
 const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec";
+const AGENDA_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec";
 
 // =========================================
 // 1. NAVBAR MOBILE TOGGLE
@@ -66,7 +67,6 @@ async function loadDynamicGalleryTicker() {
     }
 }
 
-// Fungsi untuk mengganti mode Galeri (Ticker vs Grid)
 function switchGalleryMode(mode) {
     currentGalleryMode = mode;
     const container = document.getElementById('galleryContainer');
@@ -88,7 +88,6 @@ function switchGalleryMode(mode) {
     applyGalleryFilters();
 }
 
-// Render item ke ticker atau grid
 function renderTickerItems(data) {
     const galleryTrack = document.getElementById('galleryTrack');
     if (!galleryTrack) return;
@@ -100,7 +99,6 @@ function renderTickerItems(data) {
         return;
     }
 
-    // Jika mode Ticker, duplikat data agar animasi berjalan mulus. Jika Grid, tampilkan apa adanya.
     let itemsToRender = data;
     if (currentGalleryMode === 'ticker') {
         itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
@@ -194,8 +192,8 @@ function spawnModalEmojis() {
     if (!modalContent) return;
 
     const rect = modalContent.getBoundingClientRect();
-    const count = 10; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
-    const minDistance = 48; // Jarak minimal antar emoji (dalam px) agar tidak menumpuk
+    const count = 10;
+    const minDistance = 48;
     const placedPositions = [];
     const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
 
@@ -207,16 +205,16 @@ function spawnModalEmojis() {
         for (let attempt = 0; attempt < 25; attempt++) {
             const side = Math.floor(Math.random() * 4);
 
-            if (side === 0) { // Atas
+            if (side === 0) {
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = -16;
-            } else if (side === 1) { // Bawah
+            } else if (side === 1) {
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = rect.height - 10;
-            } else if (side === 2) { // Kiri
+            } else if (side === 2) {
                 posX = -16;
                 posY = Math.random() * Math.max(20, rect.height - 24);
-            } else { // Kanan
+            } else {
                 posX = rect.width - 10;
                 posY = Math.random() * Math.max(20, rect.height - 24);
             }
@@ -591,8 +589,82 @@ if (aspirasiForm) {
     });
 }
 
+// =========================================
+// 7. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
+// =========================================
+async function loadAgendaCountdowns() {
+    const container = document.getElementById('countdownContainer');
+    if (!container) return;
+
+    try {
+        const response = await fetch(`${AGENDA_SHEET_URL}?action=agenda`);
+        const rawData = await response.json();
+
+        const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
+
+        if (!agendas || agendas.length === 0) {
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Belum ada jadwal agenda terdekat.</p>`;
+            return;
+        }
+
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todayMs = todayStart.getTime();
+
+        container.innerHTML = "";
+
+        agendas.forEach((item, idx) => {
+            const namaAcara = item.namaAcara || item.NamaAcara || item.Judul || `Agenda #${idx + 1}`;
+            const rawDate = String(item.tanggal || item.Tanggal || "").trim();
+
+            const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (!dateMatch) return;
+
+            const [year, month, day] = dateMatch[1].split('-').map(Number);
+            const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+            const targetMs = targetDate.getTime();
+
+            const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
+            const formattedDate = targetDate.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            let statusHtml = "";
+            if (diffDays > 0) {
+                statusHtml = `
+                    <div class="mini-day-box">
+                        <span>${diffDays}</span>
+                        <small>Hari Lagi</small>
+                    </div>
+                `;
+            } else if (diffDays === 0) {
+                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H (Mulai 00.00)!</div>`;
+            } else {
+                statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
+            }
+
+            const cardHtml = `
+                <div class="countdown-card-item reveal active">
+                    <span class="event-badge">AGENDA #${idx + 1}</span>
+                    <h3>${escapeHtml(namaAcara)}</h3>
+                    <p class="event-date-sub"><i class="fa-regular fa-calendar"></i> ${formattedDate}</p>
+                    ${statusHtml}
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', cardHtml);
+        });
+    } catch (error) {
+        console.error("Gagal memuat agenda:", error);
+        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px;">Gagal memuat data agenda.</p>`;
+    }
+}
+
 // Inisialisasi Saat Halaman Dimuat
 window.addEventListener('load', () => {
+    loadAgendaCountdowns();
     loadDynamicGalleryTicker();
     displayLeaderboard();
 });
