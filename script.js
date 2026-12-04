@@ -92,7 +92,7 @@ async function loadAgendaCountdowns() {
         }
 
         const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
+        todayStart.setHours(0, 7, 0, 0);
         const todayMs = todayStart.getTime();
 
         const validItems = [];
@@ -132,7 +132,7 @@ async function loadAgendaCountdowns() {
                     </div>
                 `;
             } else if (diffDays === 0) {
-                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H (Mulai 00.00)!</div>`;
+                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H!</div>`;
             } else {
                 statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
             }
