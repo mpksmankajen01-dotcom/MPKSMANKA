@@ -19,7 +19,7 @@
     --shadow-gold: 0 8px 20px rgba(229, 193, 56, 0.32);
 }
 
-* {
+*, *::before, *::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -483,6 +483,100 @@ body {
 .pillar-card h3 { color: var(--logo-blue-dark); margin-bottom: 10px; }
 
 /* =========================================
+   SECTION AGENDA & MULTI-COUNTDOWN
+========================================= */
+#agenda {
+    scroll-margin-top: 88px;
+}
+
+.countdown-container-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.countdown-card-item {
+    background: var(--sky-50);
+    border: 2px solid var(--logo-gold);
+    border-radius: 22px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.countdown-card-item:hover {
+    transform: translateY(-6px);
+    border-color: var(--logo-blue);
+}
+
+.event-badge {
+    display: inline-block;
+    background: var(--gold-soft);
+    color: var(--logo-blue-dark);
+    border: 1.5px solid var(--logo-gold);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 10px;
+}
+
+.countdown-card-item h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--logo-blue-dark);
+    margin-bottom: 6px;
+}
+
+.event-date-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.mini-day-box {
+    background: linear-gradient(135deg, var(--logo-blue), var(--logo-blue-dark));
+    color: var(--white);
+    border-radius: 16px;
+    padding: 14px 20px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 130px;
+    box-shadow: 0 8px 18px rgba(27, 107, 179, 0.22);
+}
+
+.mini-day-box span {
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--logo-gold);
+}
+
+.mini-day-box small {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--sky-100);
+    margin-top: 2px;
+}
+
+.event-started-badge {
+    background: var(--gold-soft);
+    color: var(--logo-blue-dark);
+    border: 1.5px solid var(--logo-gold);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* =========================================
    GALERI (2 MODE: TICKER VS GRID)
 ========================================= */
 .gallery-controls {
@@ -612,7 +706,6 @@ body {
     100% { transform: translateY(-50%); }
 }
 
-/* Mode Grid Terbuka Tanpa Batas Kontainer */
 .gallery-ticker-container.grid-mode {
     height: auto !important;
     max-height: none !important;
