@@ -40,7 +40,7 @@ window.addEventListener('scroll', revealOnScroll);
 window.addEventListener('load', revealOnScroll);
 
 // =========================================
-// 3. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
+// 2B. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
 // =========================================
 async function loadAgendaCountdowns() {
     const container = document.getElementById('countdownContainer');
@@ -53,7 +53,7 @@ async function loadAgendaCountdowns() {
         const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
 
         if (!agendas || agendas.length === 0) {
-            container.innerHTML = `<p style="text-align: center; color: var(--logo-blue-dark); width: 100%; padding: 20px; font-weight: 600;">Belum ada jadwal agenda terdekat.</p>`;
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Belum ada jadwal agenda terdekat.</p>`;
             return;
         }
 
@@ -108,12 +108,12 @@ async function loadAgendaCountdowns() {
         });
     } catch (error) {
         console.error("Gagal memuat agenda:", error);
-        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px; font-weight: 600;">Gagal memuat data agenda.</p>`;
+        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px;">Gagal memuat data agenda.</p>`;
     }
 }
 
 // =========================================
-// 4. GALERI TICKER / GRID, FILTER, PENCARIAN & LIKE
+// 3. GALERI TICKER / GRID, FILTER, PENCARIAN & LIKE
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
@@ -174,7 +174,6 @@ function renderTickerItems(data) {
         return;
     }
 
-    // Jika mode Ticker, duplikat data agar animasi berjalan mulus. Jika Grid, tampilkan apa adanya.
     let itemsToRender = data;
     if (currentGalleryMode === 'ticker') {
         itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
@@ -251,7 +250,7 @@ function handleCardClick(title, date, desc, img) {
 }
 
 // =========================================
-// 5. MODAL DETAIL FOTO GALERI, EMOJI ACAK & LIKE
+// 4. MODAL DETAIL FOTO GALERI, EMOJI ACAK & LIKE
 // =========================================
 const photoModal = document.getElementById('photoModal');
 const modalImg = document.getElementById('modalImg');
@@ -268,8 +267,8 @@ function spawnModalEmojis() {
     if (!modalContent) return;
 
     const rect = modalContent.getBoundingClientRect();
-    const count = 10; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
-    const minDistance = 48; // Jarak minimal antar emoji (dalam px) agar tidak menumpuk
+    const count = 10;
+    const minDistance = 48;
     const placedPositions = [];
     const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
 
@@ -390,7 +389,7 @@ function escapeHtml(text) {
 }
 
 // =========================================
-// 6. MINI GAME SPEED MATH
+// 5. MINI GAME SPEED MATH
 // =========================================
 let score = 0;
 let timeLeft = 30;
@@ -582,7 +581,7 @@ async function displayLeaderboard() {
 }
 
 // =========================================
-// 7. FORM ASPIRASI
+// 6. FORM ASPIRASI
 // =========================================
 const anonToggle = document.getElementById('anonToggle');
 const identityFields = document.getElementById('identityFields');
