@@ -44,7 +44,7 @@ window.addEventListener('load', revealOnScroll);
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
-let currentGalleryMode = 'ticker'; // Mode awal: 'ticker' atau 'grid'
+let currentGalleryMode = 'ticker';
 
 async function loadDynamicGalleryTicker() {
     const galleryTrack = document.getElementById('galleryTrack');
@@ -620,7 +620,8 @@ async function loadAgendaCountdowns() {
             const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
             if (!dateMatch) return;
 
-            const [year, month, day] = dateMatch[1].split('-').map(Number);
+            const ymd = dateMatch[1];
+            const [year, month, day] = ymd.split('-').map(Number);
             const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
             const targetMs = targetDate.getTime();
 
