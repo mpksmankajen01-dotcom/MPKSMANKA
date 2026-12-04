@@ -1,4 +1,3 @@
-
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
 const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
 const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
