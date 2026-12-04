@@ -1,3 +1,4 @@
+
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
 const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
 const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
@@ -40,7 +41,81 @@ window.addEventListener('scroll', revealOnScroll);
 window.addEventListener('load', revealOnScroll);
 
 // =========================================
-// 3. GALERI TICKER / GRID, FILTER, PENCARIAN & LIKE
+// 3. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
+// =========================================
+async function loadAgendaCountdowns() {
+    const container = document.getElementById('countdownContainer');
+    if (!container) return;
+
+    try {
+        const response = await fetch(`${AGENDA_SHEET_URL}?action=agenda`);
+        const rawData = await response.json();
+
+        const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
+
+        if (!agendas || agendas.length === 0) {
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Belum ada jadwal agenda terdekat.</p>`;
+            return;
+        }
+
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todayMs = todayStart.getTime();
+
+        container.innerHTML = "";
+
+        agendas.forEach((item, idx) => {
+            const namaAcara = item.namaAcara || item.NamaAcara || item.Judul || `Agenda #${idx + 1}`;
+            const rawDate = String(item.tanggal || item.Tanggal || "").trim();
+
+            const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (!dateMatch) return;
+
+            const ymd = dateMatch[1];
+            const [year, month, day] = ymd.split('-').map(Number);
+            const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+            const targetMs = targetDate.getTime();
+
+            const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
+            const formattedDate = targetDate.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            let statusHtml = "";
+            if (diffDays > 0) {
+                statusHtml = `
+                    <div class="mini-day-box">
+                        <span>${diffDays}</span>
+                        <small>Hari Lagi</small>
+                    </div>
+                `;
+            } else if (diffDays === 0) {
+                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H (Mulai 00.00)!</div>`;
+            } else {
+                statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
+            }
+
+            const cardHtml = `
+                <div class="countdown-card-item reveal active">
+                    <span class="event-badge">AGENDA #${idx + 1}</span>
+                    <h3>${escapeHtml(namaAcara)}</h3>
+                    <p class="event-date-sub"><i class="fa-regular fa-calendar"></i> ${formattedDate}</p>
+                    ${statusHtml}
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', cardHtml);
+        });
+    } catch (error) {
+        console.error("Gagal memuat agenda:", error);
+        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px;">Gagal memuat data agenda.</p>`;
+    }
+}
+
+// =========================================
+// 4. GALERI TICKER / GRID, FILTER, PENCARIAN & LIKE
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
@@ -175,7 +250,7 @@ function handleCardClick(title, date, desc, img) {
 }
 
 // =========================================
-// 4. MODAL DETAIL FOTO GALERI, EMOJI ACAK & LIKE
+// 5. MODAL DETAIL FOTO GALERI, EMOJI ACAK & LIKE
 // =========================================
 const photoModal = document.getElementById('photoModal');
 const modalImg = document.getElementById('modalImg');
@@ -314,7 +389,7 @@ function escapeHtml(text) {
 }
 
 // =========================================
-// 5. MINI GAME SPEED MATH
+// 6. MINI GAME SPEED MATH
 // =========================================
 let score = 0;
 let timeLeft = 30;
@@ -506,7 +581,7 @@ async function displayLeaderboard() {
 }
 
 // =========================================
-// 6. FORM ASPIRASI
+// 7. FORM ASPIRASI
 // =========================================
 const anonToggle = document.getElementById('anonToggle');
 const identityFields = document.getElementById('identityFields');
@@ -587,80 +662,6 @@ if (aspirasiForm) {
             setTimeout(() => { formStatus.textContent = ""; }, 6000);
         }
     });
-}
-
-// =========================================
-// 7. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
-// =========================================
-async function loadAgendaCountdowns() {
-    const container = document.getElementById('countdownContainer');
-    if (!container) return;
-
-    try {
-        const response = await fetch(`${AGENDA_SHEET_URL}?action=agenda`);
-        const rawData = await response.json();
-
-        const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
-
-        if (!agendas || agendas.length === 0) {
-            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Belum ada jadwal agenda terdekat.</p>`;
-            return;
-        }
-
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
-        const todayMs = todayStart.getTime();
-
-        container.innerHTML = "";
-
-        agendas.forEach((item, idx) => {
-            const namaAcara = item.namaAcara || item.NamaAcara || item.Judul || `Agenda #${idx + 1}`;
-            const rawDate = String(item.tanggal || item.Tanggal || "").trim();
-
-            const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
-            if (!dateMatch) return;
-
-            const ymd = dateMatch[1];
-            const [year, month, day] = ymd.split('-').map(Number);
-            const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
-            const targetMs = targetDate.getTime();
-
-            const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
-            const formattedDate = targetDate.toLocaleDateString('id-ID', {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-
-            let statusHtml = "";
-            if (diffDays > 0) {
-                statusHtml = `
-                    <div class="mini-day-box">
-                        <span>${diffDays}</span>
-                        <small>Hari Lagi</small>
-                    </div>
-                `;
-            } else if (diffDays === 0) {
-                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H (Mulai 00.00)!</div>`;
-            } else {
-                statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
-            }
-
-            const cardHtml = `
-                <div class="countdown-card-item reveal active">
-                    <span class="event-badge">AGENDA #${idx + 1}</span>
-                    <h3>${escapeHtml(namaAcara)}</h3>
-                    <p class="event-date-sub"><i class="fa-regular fa-calendar"></i> ${formattedDate}</p>
-                    ${statusHtml}
-                </div>
-            `;
-            container.insertAdjacentHTML('beforeend', cardHtml);
-        });
-    } catch (error) {
-        console.error("Gagal memuat agenda:", error);
-        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px;">Gagal memuat data agenda.</p>`;
-    }
 }
 
 // Inisialisasi Saat Halaman Dimuat
