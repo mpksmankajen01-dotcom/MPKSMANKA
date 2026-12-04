@@ -1,7 +1,7 @@
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
-const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
-const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
-const AGENDA_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec"; 
+const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec"; 
+const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec";
+const AGENDA_SHEET_URL = "https://script.google.com/macros/s/AKfycbzjkOeaw0nduGUxnstBEo6inb2hajvs5CPDTC27Ic0usxGqIemyHPvbMYcY8LTASU284Q/exec";
 
 // =========================================
 // 1. NAVBAR MOBILE TOGGLE
@@ -53,7 +53,7 @@ async function loadAgendaCountdowns() {
         const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
 
         if (!agendas || agendas.length === 0) {
-            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Belum ada jadwal agenda terdekat.</p>`;
+            container.innerHTML = `<p style="text-align: center; color: var(--logo-blue-dark); width: 100%; padding: 20px; font-weight: 600;">Belum ada jadwal agenda terdekat.</p>`;
             return;
         }
 
@@ -70,8 +70,7 @@ async function loadAgendaCountdowns() {
             const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
             if (!dateMatch) return;
 
-            const ymd = dateMatch[1];
-            const [year, month, day] = ymd.split('-').map(Number);
+            const [year, month, day] = dateMatch[1].split('-').map(Number);
             const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
             const targetMs = targetDate.getTime();
 
@@ -109,7 +108,7 @@ async function loadAgendaCountdowns() {
         });
     } catch (error) {
         console.error("Gagal memuat agenda:", error);
-        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px;">Gagal memuat data agenda.</p>`;
+        container.innerHTML = `<p style="text-align: center; color: #dc2626; width: 100%; padding: 20px; font-weight: 600;">Gagal memuat data agenda.</p>`;
     }
 }
 
@@ -118,7 +117,7 @@ async function loadAgendaCountdowns() {
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
-let currentGalleryMode = 'ticker';
+let currentGalleryMode = 'ticker'; // Mode awal: 'ticker' atau 'grid'
 
 async function loadDynamicGalleryTicker() {
     const galleryTrack = document.getElementById('galleryTrack');
@@ -141,6 +140,7 @@ async function loadDynamicGalleryTicker() {
     }
 }
 
+// Fungsi untuk mengganti mode Galeri (Ticker vs Grid)
 function switchGalleryMode(mode) {
     currentGalleryMode = mode;
     const container = document.getElementById('galleryContainer');
@@ -162,6 +162,7 @@ function switchGalleryMode(mode) {
     applyGalleryFilters();
 }
 
+// Render item ke ticker atau grid
 function renderTickerItems(data) {
     const galleryTrack = document.getElementById('galleryTrack');
     if (!galleryTrack) return;
@@ -173,6 +174,7 @@ function renderTickerItems(data) {
         return;
     }
 
+    // Jika mode Ticker, duplikat data agar animasi berjalan mulus. Jika Grid, tampilkan apa adanya.
     let itemsToRender = data;
     if (currentGalleryMode === 'ticker') {
         itemsToRender = data.length < 4 ? [...data, ...data, ...data] : [...data, ...data];
@@ -266,8 +268,8 @@ function spawnModalEmojis() {
     if (!modalContent) return;
 
     const rect = modalContent.getBoundingClientRect();
-    const count = 10;
-    const minDistance = 48;
+    const count = 10; // Ubah angka ini jika ingin menambah/mengurangi jumlah emoji
+    const minDistance = 48; // Jarak minimal antar emoji (dalam px) agar tidak menumpuk
     const placedPositions = [];
     const shuffled = [...modalEmojis].sort(() => 0.5 - Math.random());
 
@@ -279,16 +281,16 @@ function spawnModalEmojis() {
         for (let attempt = 0; attempt < 25; attempt++) {
             const side = Math.floor(Math.random() * 4);
 
-            if (side === 0) {
+            if (side === 0) { // Atas
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = -16;
-            } else if (side === 1) {
+            } else if (side === 1) { // Bawah
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = rect.height - 10;
-            } else if (side === 2) {
+            } else if (side === 2) { // Kiri
                 posX = -16;
                 posY = Math.random() * Math.max(20, rect.height - 24);
-            } else {
+            } else { // Kanan
                 posX = rect.width - 10;
                 posY = Math.random() * Math.max(20, rect.height - 24);
             }
