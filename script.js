@@ -42,14 +42,48 @@ window.addEventListener('load', revealOnScroll);
 // =========================================
 // 2B. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
 // =========================================
+function parseAgendaDate(rawDateStr) {
+    const str = String(rawDateStr || "").trim();
+    if (!str) return null;
+
+    // 1. Format YYYY-MM-DD (contoh: 2027-01-21)
+    let match = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (match) {
+        const y = Number(match[1]);
+        const m = Number(match[2]) - 1;
+        const d = Number(match[3]);
+        return new Date(y, m, d, 0, 0, 0, 0);
+    }
+
+    // 2. Format DD/MM/YYYY atau DD-MM-YYYY (contoh: 21/01/2027)
+    match = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (match) {
+        const d = Number(match[1]);
+        const m = Number(match[2]) - 1;
+        const y = Number(match[3]);
+        return new Date(y, m, d, 0, 0, 0, 0);
+    }
+
+    // 3. Fallback Date bawaan
+    const parsed = new Date(str);
+    if (!isNaN(parsed.getTime())) {
+        return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 0, 0, 0, 0);
+    }
+
+    return null;
+}
+
 async function loadAgendaCountdowns() {
     const container = document.getElementById('countdownContainer');
     if (!container) return;
 
     try {
-        const response = await fetch(`${AGENDA_SHEET_URL}?action=agenda`);
-        const rawData = await response.json();
+        const response = await fetch(`${AGENDA_SHEET_URL}?action=agenda&t=${Date.now()}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
 
+        const rawData = await response.json();
         const agendas = Array.isArray(rawData) ? rawData : (rawData.agenda || []);
 
         if (!agendas || agendas.length === 0) {
@@ -61,21 +95,28 @@ async function loadAgendaCountdowns() {
         todayStart.setHours(0, 0, 0, 0);
         const todayMs = todayStart.getTime();
 
-        container.innerHTML = "";
-
+        const validItems = [];
         agendas.forEach((item, idx) => {
             const namaAcara = item.namaAcara || item.NamaAcara || item.Judul || `Agenda #${idx + 1}`;
-            const rawDate = String(item.tanggal || item.Tanggal || "").trim();
+            const rawDate = item.tanggal || item.Tanggal || "";
+            const targetDate = parseAgendaDate(rawDate);
 
-            const dateMatch = rawDate.match(/^(\d{4}-\d{2}-\d{2})/);
-            if (!dateMatch) return;
+            if (targetDate) {
+                validItems.push({ namaAcara, targetDate });
+            }
+        });
 
-            const [year, month, day] = dateMatch[1].split('-').map(Number);
-            const targetDate = new Date(year, month - 1, day, 0, 0, 0, 0);
-            const targetMs = targetDate.getTime();
+        if (validItems.length === 0) {
+            container.innerHTML = `<p style="text-align: center; color: var(--text-muted); width: 100%; padding: 20px;">Format tanggal agenda belum terbaca.</p>`;
+            return;
+        }
 
+        container.innerHTML = "";
+
+        validItems.forEach((entry, idx) => {
+            const targetMs = entry.targetDate.getTime();
             const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
-            const formattedDate = targetDate.toLocaleDateString('id-ID', {
+            const formattedDate = entry.targetDate.toLocaleDateString('id-ID', {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'long',
@@ -97,9 +138,9 @@ async function loadAgendaCountdowns() {
             }
 
             const cardHtml = `
-                <div class="countdown-card-item reveal active">
+                <div class="countdown-card-item">
                     <span class="event-badge">AGENDA #${idx + 1}</span>
-                    <h3>${escapeHtml(namaAcara)}</h3>
+                    <h3>${escapeHtml(entry.namaAcara)}</h3>
                     <p class="event-date-sub"><i class="fa-regular fa-calendar"></i> ${formattedDate}</p>
                     ${statusHtml}
                 </div>
