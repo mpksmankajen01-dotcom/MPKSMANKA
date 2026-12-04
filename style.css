@@ -11,7 +11,6 @@
     --logo-gold: #e5c138;
     --logo-gold-dark: #c49b1a;
     --gold-soft: #fdf8e4;
-    --gold-bg-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
     
     --white: #ffffff;
     --text-dark: #0f172a;
@@ -20,7 +19,7 @@
     --shadow-gold: 0 8px 20px rgba(229, 193, 56, 0.32);
 }
 
-*, *::before, *::after {
+- {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -98,7 +97,7 @@ body {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 28px;
     list-style: none;
 }
 
@@ -339,10 +338,8 @@ body {
 .section { padding: 85px 0; }
 .bg-white { background-color: var(--white); }
 .bg-soft-blue { background-color: var(--sky-100); }
-.bg-gold-soft {
-    background: var(--gold-bg-grad);
-    border-top: 2px solid rgba(229, 193, 56, 0.45);
-    border-bottom: 2px solid rgba(229, 193, 56, 0.45);
+.bg-gold {
+    background: linear-gradient(135deg, var(--gold-soft) 0%, var(--logo-gold) 100%);
 }
 
 .about-intro {
@@ -489,10 +486,10 @@ body {
 .pillar-card h3 { color: var(--logo-blue-dark); margin-bottom: 10px; }
 
 /* =========================================
-   SECTION AGENDA & MULTI-COUNTDOWN
+   AGENDA & MULTI-COUNTDOWN
 ========================================= */
 #agenda {
-    scroll-margin-top: 88px;
+    scroll-margin-top: 85px;
 }
 
 .countdown-container-grid {
@@ -504,12 +501,12 @@ body {
 }
 
 .countdown-card-item {
-    background: linear-gradient(180deg, #ffffff 0%, var(--gold-soft) 100%);
-    border: 2px solid var(--logo-gold);
+    background: var(--white);
+    border: 2px solid var(--logo-gold-dark);
     border-radius: 22px;
     padding: 26px 22px;
     text-align: center;
-    box-shadow: var(--shadow-gold);
+    box-shadow: var(--shadow-soft);
     transition: transform 0.3s ease, border-color 0.3s ease;
 }
 
@@ -573,13 +570,13 @@ body {
 }
 
 .event-started-badge {
-    background: linear-gradient(135deg, var(--logo-gold), var(--logo-gold-dark));
-    color: var(--white);
+    background: var(--gold-soft);
+    color: var(--logo-blue-dark);
+    border: 1.5px solid var(--logo-gold);
     padding: 10px 14px;
     border-radius: 12px;
     font-weight: 700;
     font-size: 0.9rem;
-    box-shadow: var(--shadow-gold);
 }
 
 /* =========================================
@@ -712,6 +709,7 @@ body {
     100% { transform: translateY(-50%); }
 }
 
+/* Mode Grid Terbuka Tanpa Batas Kontainer */
 .gallery-ticker-container.grid-mode {
     height: auto !important;
     max-height: none !important;
