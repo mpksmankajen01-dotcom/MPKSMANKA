@@ -11,6 +11,8 @@
     --logo-gold: #e5c138;
     --logo-gold-dark: #c49b1a;
     --gold-soft: #fdf8e4;
+    --gold-bg-grad: linear-gradient(135deg, #fdf8e4 0%, #f9ebb2 100%);
+    --gold-border: #edd061;
     
     --white: #ffffff;
     --text-dark: #0f172a;
@@ -338,6 +340,11 @@ body {
 .section { padding: 85px 0; }
 .bg-white { background-color: var(--white); }
 .bg-soft-blue { background-color: var(--sky-100); }
+.bg-gold {
+    background: var(--gold-bg-grad);
+    border-top: 1px solid var(--gold-border);
+    border-bottom: 1px solid var(--gold-border);
+}
 
 .about-intro {
     display: grid;
@@ -498,12 +505,12 @@ body {
 }
 
 .countdown-card-item {
-    background: var(--sky-50);
+    background: var(--white);
     border: 2px solid var(--logo-gold);
     border-radius: 22px;
     padding: 26px 22px;
     text-align: center;
-    box-shadow: var(--shadow-soft);
+    box-shadow: var(--shadow-gold);
     transition: transform 0.3s ease, border-color 0.3s ease;
 }
 
