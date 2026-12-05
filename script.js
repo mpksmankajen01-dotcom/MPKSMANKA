@@ -679,12 +679,12 @@ if (aspirasiForm) {
                 });
             }
             if (formStatus) {
-                formStatus.textContent = "✓ Aspirasi dan curhatanmu berhasil dikirim secara aman dan rahasia ke database MPK!";
+                formStatus.textContent = "✓ Aspirasi dan curhatanmu berhasil dikirim!";
                 formStatus.style.color = "#15803d";
             }
         } catch (error) {
             if (formStatus) {
-                formStatus.textContent = "Gagal terhubung ke database. Periksa koneksi internetmu.";
+                formStatus.textContent = "Gagal terkirim. Periksa koneksi internetmu.";
                 formStatus.style.color = "#dc2626";
             }
         }
