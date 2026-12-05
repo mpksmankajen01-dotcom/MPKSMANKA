@@ -92,7 +92,7 @@ async function loadAgendaCountdowns() {
         }
 
         const todayStart = new Date();
-        todayStart.setHours(0, 7, 0, 0);
+        todayStart.setHours(0, 0, 0, 0);
         const todayMs = todayStart.getTime();
 
         const validItems = [];
