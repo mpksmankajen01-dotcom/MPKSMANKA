@@ -223,13 +223,13 @@ function renderTickerItems(data) {
     itemsToRender.forEach((item) => {
         const title = item.Judul || "Kegiatan MPK";
         const date = item.Tanggal || "-";
-        const category = item.Kategori || "Dokumentasi Kegiatan";
+        const category = item.Kategori || "Kegiatan";
         const desc = item.Deskripsi || "";
         const img = item.LinkGambar || "LOGO MPK.png";
         const likes = item.Likes || 0;
         const rowIndex = item.rowIndex; 
 
-        const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Dokumentasi Kegiatan';
+        const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Kegiatan';
 
         const cardHTML = `
             <div class="ticker-card" onclick="handleCardClick('${escapeHtml(title)}', '${escapeHtml(String(date))}', '${escapeHtml(desc)}', '${img}')">
