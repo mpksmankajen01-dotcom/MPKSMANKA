@@ -171,7 +171,7 @@ async function loadAgendaCountdowns() {
             } else if (todayMs >= entry.startMs && nowMs <= entry.endOfDayMs) {
                 statusHtml = isSameDay
                     ? `<div class="event-started-badge">🎉 Hari Ini Hari H!</div>`
-                    : `<div class="event-started-badge">🔥 Sedang Berlangsung (${startShort} - ${endShort})</div>`;
+                    : `<div class="event-started-badge">🔥 Sedang Berlangsung</div>`;
             } else {
                 statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
             }
