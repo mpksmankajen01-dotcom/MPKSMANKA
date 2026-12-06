@@ -1,7 +1,7 @@
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
-const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec"; 
-const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
-const AGENDA_SHEET_URL = "https://script.google.com/macros/s/AKfycbx2g2RgpgdCIlgJsP9AKiCoBd2EG5JpPhfwRV4I6z0nWzLN1GWqpxoyuXkB2gbamfQmjg/exec";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxt9_q0ZdULvtiWBq3WJVXius2F6bNljUFsNzEpnsV8NwfHw_8RPS0by07e8I5gQUrtvQ/exec"; 
+const GALLERY_SHEET_URL = "https://script.google.com/macros/s/AKfycbxt9_q0ZdULvtiWBq3WJVXius2F6bNljUFsNzEpnsV8NwfHw_8RPS0by07e8I5gQUrtvQ/exec"; 
+const LEADERBOARD_SHEET_URL = "https://script.google.com/macros/s/AKfycbxt9_q0ZdULvtiWBq3WJVXius2F6bNljUFsNzEpnsV8NwfHw_8RPS0by07e8I5gQUrtvQ/exec";
+const AGENDA_SHEET_URL = "https://script.google.com/macros/s/AKfycbxt9_q0ZdULvtiWBq3WJVXius2F6bNljUFsNzEpnsV8NwfHw_8RPS0by07e8I5gQUrtvQ/exec";
 
 // =========================================
 // 1. NAVBAR MOBILE TOGGLE
