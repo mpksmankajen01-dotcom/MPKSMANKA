@@ -621,6 +621,10 @@ async function saveScore() {
         if (playerNameInput) playerNameInput.value = "";
         alert("Skor berhasil disimpan ke papan rangking!");
 
+        if (gameOverArea) gameOverArea.classList.add('hidden');
+        if (gamePlayArea) gamePlayArea.classList.add('hidden');
+        if (gameStartScreen) gameStartScreen.classList.remove('hidden');
+
         setTimeout(() => {
             displayLeaderboard();
         }, 1200);
