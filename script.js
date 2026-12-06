@@ -40,7 +40,7 @@ window.addEventListener('scroll', revealOnScroll);
 window.addEventListener('load', revealOnScroll);
 
 // =========================================
-// 2B. COUNTDOWN MULTI-AGENDA (YYYY-MM-DD, HARI H 00:00)
+// 2B. COUNTDOWN MULTI-AGENDA (RENTANG TANGGAL MULAI - SELESAI, HARI H 00:00)
 // =========================================
 function parseAgendaDate(rawDateStr) {
     const str = String(rawDateStr || "").trim();
@@ -94,16 +94,37 @@ async function loadAgendaCountdowns() {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         const todayMs = todayStart.getTime();
+        const nowMs = Date.now();
 
         const validItems = [];
         agendas.forEach((item, idx) => {
             const namaAcara = item.namaAcara || item.NamaAcara || item.Judul || `Agenda #${idx + 1}`;
-            const rawDate = item.tanggal || item.Tanggal || "";
-            const targetDate = parseAgendaDate(rawDate);
+            const startRaw = item.tanggalMulai || item.TanggalMulai || item.tanggal || item.Tanggal || "";
+            const endRaw = item.tanggalSelesai || item.TanggalSelesai || startRaw;
 
-            if (targetDate) {
-                validItems.push({ namaAcara, targetDate });
+            const startDate = parseAgendaDate(startRaw);
+            if (!startDate) return;
+
+            let endDate = parseAgendaDate(endRaw) || startDate;
+            if (endDate.getTime() < startDate.getTime()) {
+                endDate = startDate;
             }
+
+            const endOfDayMs = new Date(
+                endDate.getFullYear(),
+                endDate.getMonth(),
+                endDate.getDate(),
+                23, 59, 59, 999
+            ).getTime();
+
+            validItems.push({
+                namaAcara,
+                startDate,
+                endDate,
+                startMs: startDate.getTime(),
+                endMs: endDate.getTime(),
+                endOfDayMs
+            });
         });
 
         if (validItems.length === 0) {
@@ -111,17 +132,33 @@ async function loadAgendaCountdowns() {
             return;
         }
 
+        validItems.sort((a, b) => a.startMs - b.startMs);
+
         container.innerHTML = "";
 
         validItems.forEach((entry, idx) => {
-            const targetMs = entry.targetDate.getTime();
-            const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
-            const formattedDate = entry.targetDate.toLocaleDateString('id-ID', {
-                weekday: 'long',
+            const diffDays = Math.round((entry.startMs - todayMs) / (1000 * 60 * 60 * 24));
+            const isSameDay = entry.startMs === entry.endMs;
+
+            const startShort = entry.startDate.toLocaleDateString('id-ID', {
                 day: 'numeric',
-                month: 'long',
+                month: 'short',
                 year: 'numeric'
             });
+            const endShort = entry.endDate.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            const formattedDate = isSameDay
+                ? entry.startDate.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                })
+                : `${startShort} s.d. ${endShort}`;
 
             let statusHtml = "";
             if (diffDays > 0) {
@@ -131,8 +168,10 @@ async function loadAgendaCountdowns() {
                         <small>Hari Lagi</small>
                     </div>
                 `;
-            } else if (diffDays === 0) {
-                statusHtml = `<div class="event-started-badge">🎉 Hari Ini Hari H!</div>`;
+            } else if (todayMs >= entry.startMs && nowMs <= entry.endOfDayMs) {
+                statusHtml = isSameDay
+                    ? `<div class="event-started-badge">🎉 Hari Ini Hari H!</div>`
+                    : `<div class="event-started-badge">🔥 Sedang Berlangsung (${startShort} - ${endShort})</div>`;
             } else {
                 statusHtml = `<div class="event-started-badge">✓ Sudah Terlaksana</div>`;
             }
