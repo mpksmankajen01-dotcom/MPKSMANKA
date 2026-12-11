@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https: blob:; font-src 'self' data: https:; connect-src 'self' https:;">
     <title>MPK SMANKA — Majelis Permusyawaratan Kelas</title>
     <!-- Google Fonts -->
     <link rel="icon" type="image/png" href="LOGO MPK.png">
@@ -162,8 +163,7 @@
                 <div class="gallery-top-controls">
                     <div class="search-input-wrapper">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="gallerySearchInput" placeholder="Cari judul kegiatan atau foto..." oninput="applyGalleryFilters()">
-                    </div>
+<input type="text" id="gallerySearchInput" maxlength="100" placeholder="Cari judul kegiatan atau foto..." oninput="applyGalleryFilters()">
                     <!-- Toggle Mode Tampilan Galeri -->
                     <div class="view-mode-toggle">
                         <button class="mode-btn active" id="tickerModeBtn" onclick="switchGalleryMode('ticker')" title="Mode Ticker Berjalan">
@@ -272,7 +272,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="senderClass">Kelas</label>
-                                <input type="text" id="senderClass" placeholder="Contoh: XI IPA 2">
+                                <input type="text" id="senderClass" maxLength="50" placeholder="Contoh: XI IPA 2">
                             </div>
                         </div>
 
@@ -288,7 +288,7 @@
 
                         <div class="form-group">
                             <label for="message">Isi Aspirasi atau Curhatanmu</label>
-                            <textarea id="message" rows="5" placeholder="Tuliskan pesan, saran, atau keluh kesahmu di sini dengan leluasa..." required></textarea>
+                            <textarea id="message" rows="5" maxLength="500" placeholder="Tuliskan pesan, saran, atau keluh kesahmu di sini dengan leluasa..." required></textarea>
                         </div>
 
                         <button type="submit" class="btn-submit" id="submitBtn">
