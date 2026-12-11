@@ -671,7 +671,6 @@ leaderboardList.innerHTML = "";
       leaderboardList.appendChild(li);
     });
 
-        });
     } catch (error) {
         console.error("Gagal memuat papan rangking:", error);
         leaderboardList.innerHTML = `<li style="color: #dc2626; padding: 5px 0;">Gagal memuat papan rangking.</li>`;
