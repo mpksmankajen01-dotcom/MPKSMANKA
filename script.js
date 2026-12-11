@@ -270,17 +270,17 @@ function renderTickerItems(data) {
 
         const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Kegiatan';
 
-        const cardHTML = `
-            <div class="ticker-card" onclick="handleCardClick('${escapeHtml(title)}', '${escapeHtml(String(date))}', '${escapeHtml(desc)}', '${img}')">
-                <img src="${img}" alt="${escapeHtml(title)}" onerror="this.src='LOGO MPK.png'">
+const cardHTML = `
+            <div class="ticker-card" onclick="handleCardClick('${escapeHtml(title)}', '${escapeHtml(String(date))}', '${escapeHtml(desc)}', '${escapeHtml(img)}')">
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" onerror="this.src='LOGO MPK.png'">
                 <div class="ticker-card-body">
-                    <span class="gallery-tag">${tagLabel}</span>
-                    <h4>${title}</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-muted);"><i class="fa-regular fa-calendar"></i> ${date}</p>
+                    <span class="gallery-tag">${escapeHtml(tagLabel)}</span>
+                    <h4>${escapeHtml(title)}</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-muted);"><i class="fa-regular fa-calendar"></i> ${escapeHtml(String(date))}</p>
                     <div class="ticker-card-actions" onclick="event.stopPropagation()">
-                        <span style="font-size: 0.78rem; font-weight: 600; color: var(--logo-blue);">${category}</span>
-                        <button class="like-btn" onclick="likePhoto(${rowIndex}, this)">
-                            <i class="fa-solid fa-heart"></i> <span class="like-count">${likes}</span>
+                        <span style="font-size: 0.78rem; font-weight: 600; color: var(--logo-blue);">${escapeHtml(category)}</span>
+                        <button class="like-btn" onclick="likePhoto(${Number(rowIndex) || 0}, this)">
+                            <i class="fa-solid fa-heart"></i> <span class="like-count">${Number(likes) || 0}</span>
                         </button>
                     </div>
                 </div>
@@ -465,9 +465,13 @@ async function likePhoto(rowIndex, buttonElement) {
 }
 
 function escapeHtml(text) {
-    return text.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+  return String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
-
 // =========================================
 // 5. MINI GAME SPEED MATH
 // =========================================
@@ -650,13 +654,23 @@ async function displayLeaderboard() {
             leaderboardList.innerHTML = `<li style="color: var(--text-muted); padding: 5px 0;">Belum ada skor tercatat. Jadilah yang pertama!</li>`;
             return;
         }
+leaderboardList.innerHTML = "";
+    leaderboard.slice(0, 5).forEach((item, index) => {
+      const li = document.createElement('li');
+      li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1.5px solid var(--sky-200); font-weight: 600;";
 
-        leaderboardList.innerHTML = "";
-        leaderboard.slice(0, 5).forEach((item, index) => {
-            const li = document.createElement('li');
-            li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1.5px solid var(--sky-200); font-weight: 600;";
-            li.innerHTML = `<span>#${index + 1} ${item.name}</span> <span class="text-blue">${item.score} Soal Benar</span>`;
-            leaderboardList.appendChild(li);
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = `#${index + 1} ${item.name}`;
+
+      const scoreSpan = document.createElement('span');
+      scoreSpan.className = 'text-blue';
+      scoreSpan.textContent = `${item.score} Soal Benar`;
+
+      li.appendChild(nameSpan);
+      li.appendChild(scoreSpan);
+      leaderboardList.appendChild(li);
+    });
+
         });
     } catch (error) {
         console.error("Gagal memuat papan rangking:", error);
