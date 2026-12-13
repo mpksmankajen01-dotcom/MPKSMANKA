@@ -718,8 +718,6 @@ function updateEventEvalState() {
 function updateEventWordCounter() {
     if (!eventNameInput || !eventWordCountInfo) return;
     const words = countWords(eventNameInput.value);
-    eventWordCountInfo.textContent = `${words} / 20 kata`;
-    eventWordCountInfo.style.color = words > 20 ? "#dc2626" : "var(--text-muted)";
 }
 
 if (anonToggle && identityFields) {
