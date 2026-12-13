@@ -270,7 +270,7 @@ function renderTickerItems(data) {
 
         const tagLabel = category === 'Proker' ? 'Program Kerja' : 'Kegiatan';
 
-const cardHTML = `
+        const cardHTML = `
             <div class="ticker-card" onclick="handleCardClick('${escapeHtml(title)}', '${escapeHtml(String(date))}', '${escapeHtml(desc)}', '${escapeHtml(img)}')">
                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" onerror="this.src='LOGO MPK.png'">
                 <div class="ticker-card-body">
@@ -472,6 +472,7 @@ function escapeHtml(text) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
 // =========================================
 // 5. MINI GAME SPEED MATH
 // =========================================
@@ -654,23 +655,23 @@ async function displayLeaderboard() {
             leaderboardList.innerHTML = `<li style="color: var(--text-muted); padding: 5px 0;">Belum ada skor tercatat. Jadilah yang pertama!</li>`;
             return;
         }
-leaderboardList.innerHTML = "";
-    leaderboard.slice(0, 5).forEach((item, index) => {
-      const li = document.createElement('li');
-      li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1.5px solid var(--sky-200); font-weight: 600;";
 
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = `#${index + 1} ${item.name}`;
+        leaderboardList.innerHTML = "";
+        leaderboard.slice(0, 5).forEach((item, index) => {
+            const li = document.createElement('li');
+            li.style.cssText = "display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 6px; background: var(--sky-50); border-radius: 8px; border: 1.5px solid var(--sky-200); font-weight: 600;";
 
-      const scoreSpan = document.createElement('span');
-      scoreSpan.className = 'text-blue';
-      scoreSpan.textContent = `${item.score} Soal Benar`;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = `#${index + 1} ${item.name}`;
 
-      li.appendChild(nameSpan);
-      li.appendChild(scoreSpan);
-      leaderboardList.appendChild(li);
-    });
+            const scoreSpan = document.createElement('span');
+            scoreSpan.className = 'text-blue';
+            scoreSpan.textContent = `${item.score} Soal Benar`;
 
+            li.appendChild(nameSpan);
+            li.appendChild(scoreSpan);
+            leaderboardList.appendChild(li);
+        });
     } catch (error) {
         console.error("Gagal memuat papan rangking:", error);
         leaderboardList.innerHTML = `<li style="color: #dc2626; padding: 5px 0;">Gagal memuat papan rangking.</li>`;
@@ -682,9 +683,44 @@ leaderboardList.innerHTML = "";
 // =========================================
 const anonToggle = document.getElementById('anonToggle');
 const identityFields = document.getElementById('identityFields');
+const categorySelect = document.getElementById('category');
+const eventEvalFields = document.getElementById('eventEvalFields');
+const eventNameInput = document.getElementById('eventName');
+const eventSatisfactionSelect = document.getElementById('eventSatisfaction');
+const eventWordCountInfo = document.getElementById('eventWordCountInfo');
 const aspirasiForm = document.getElementById('aspirasiForm');
 const submitBtn = document.getElementById('submitBtn');
 const formStatus = document.getElementById('formStatus');
+
+function countWords(text) {
+    const trimmed = String(text || "").trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+}
+
+function updateEventEvalState() {
+    const isEventEval = categorySelect && categorySelect.value === "Evaluasi Event";
+    if (eventEvalFields) {
+        if (isEventEval) {
+            eventEvalFields.classList.remove('hidden');
+        } else {
+            eventEvalFields.classList.add('hidden');
+        }
+    }
+    if (eventNameInput) {
+        eventNameInput.required = Boolean(isEventEval);
+    }
+    if (eventSatisfactionSelect) {
+        eventSatisfactionSelect.required = Boolean(isEventEval);
+    }
+}
+
+function updateEventWordCounter() {
+    if (!eventNameInput || !eventWordCountInfo) return;
+    const words = countWords(eventNameInput.value);
+    eventWordCountInfo.textContent = `${words} / 20 kata`;
+    eventWordCountInfo.style.color = words > 20 ? "#dc2626" : "var(--text-muted)";
+}
 
 if (anonToggle && identityFields) {
     anonToggle.addEventListener('change', () => {
@@ -696,6 +732,15 @@ if (anonToggle && identityFields) {
     });
 }
 
+if (categorySelect) {
+    categorySelect.addEventListener('change', updateEventEvalState);
+    updateEventEvalState();
+}
+
+if (eventNameInput) {
+    eventNameInput.addEventListener('input', updateEventWordCounter);
+}
+
 if (aspirasiForm) {
     aspirasiForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -703,15 +748,42 @@ if (aspirasiForm) {
         const isAnon = anonToggle ? anonToggle.checked : true;
         const nameInput = document.getElementById('senderName');
         const classInput = document.getElementById('senderClass');
-        const categorySelect = document.getElementById('category');
         const messageInput = document.getElementById('message');
 
         const senderName = isAnon ? "Anonim" : (nameInput ? nameInput.value.trim() || "Anonim" : "Anonim");
         const senderClass = isAnon ? "-" : (classInput ? classInput.value.trim() || "-" : "-");
         const category = categorySelect ? categorySelect.value : "Aspirasi Sekolah";
-        const message = messageInput ? messageInput.value.trim() : "";
+        const rawMessage = messageInput ? messageInput.value.trim() : "";
 
-        if (!message) return;
+        if (!rawMessage) return;
+
+        let finalMessage = rawMessage;
+
+        if (category === "Evaluasi Event") {
+            const eventName = eventNameInput ? eventNameInput.value.trim() : "";
+            const satisfaction = eventSatisfactionSelect ? eventSatisfactionSelect.value.trim() : "";
+            const wordCount = countWords(eventName);
+
+            if (!eventName) {
+                if (formStatus) {
+                    formStatus.textContent = "Nama event wajib diisi untuk kategori Evaluasi Event.";
+                    formStatus.style.color = "#dc2626";
+                }
+                if (eventNameInput) eventNameInput.focus();
+                return;
+            }
+
+            if (wordCount > 20) {
+                if (formStatus) {
+                    formStatus.textContent = `Nama event maksimal 20 kata (saat ini ${wordCount} kata).`;
+                    formStatus.style.color = "#dc2626";
+                }
+                if (eventNameInput) eventNameInput.focus();
+                return;
+            }
+
+            finalMessage = `${eventName}:${satisfaction}:${rawMessage}`;
+        }
 
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -723,7 +795,7 @@ if (aspirasiForm) {
         formData.append('nama', senderName);
         formData.append('kelas', senderClass);
         formData.append('kategori', category);
-        formData.append('pesan', message);
+        formData.append('pesan', finalMessage);
 
         try {
             if (GOOGLE_SCRIPT_URL !== "" && GOOGLE_SCRIPT_URL.includes("https://script.google.com")) {
@@ -746,6 +818,9 @@ if (aspirasiForm) {
         }
 
         aspirasiForm.reset();
+        updateEventEvalState();
+        updateEventWordCounter();
+
         if (anonToggle) {
             anonToggle.checked = true;
             if (identityFields) identityFields.classList.add('hidden');
