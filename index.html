@@ -163,7 +163,8 @@
                 <div class="gallery-top-controls">
                     <div class="search-input-wrapper">
                         <i class="fa-solid fa-magnifying-glass"></i>
-<input type="text" id="gallerySearchInput" maxlength="100" placeholder="Cari judul kegiatan atau foto..." oninput="applyGalleryFilters()">
+                        <input type="text" id="gallerySearchInput" maxlength="100" placeholder="Cari judul kegiatan atau foto..." oninput="applyGalleryFilters()">
+                    </div>
                     <!-- Toggle Mode Tampilan Galeri -->
                     <div class="view-mode-toggle">
                         <button class="mode-btn active" id="tickerModeBtn" onclick="switchGalleryMode('ticker')" title="Mode Ticker Berjalan">
@@ -281,9 +282,28 @@
                             <select id="category" required>
                                 <option value="Aspirasi Sekolah">💡 Aspirasi &amp; Ide Sekolah</option>
                                 <option value="Evaluasi OSIS/MPK">📋 Evaluasi OSIS / MPK</option>
+                                <option value="Evaluasi Event">🎪 Evaluasi Event</option>
                                 <option value="Ruang Curhat">💙 Ruang Curhat Siswa</option>
                                 <option value="Fasilitas Kelas">🏫 Saran Fasilitas Kelas</option>
                             </select>
+                        </div>
+
+                        <div id="eventEvalFields" class="identity-fields hidden">
+                            <div class="form-group">
+                                <label for="eventName">Nama Event (Maksimal 20 Kata)</label>
+                                <input type="text" id="eventName" placeholder="Contoh: Classmeeting Semester Genap">
+                                <small id="eventWordCountInfo" style="display: block; margin-top: 4px; color: var(--text-muted); font-size: 0.78rem;">0 / 20 kata</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventSatisfaction">Kepuasan</label>
+                                <select id="eventSatisfaction">
+                                    <option value="Sangat Puas">😄 Sangat Puas</option>
+                                    <option value="Puas">🙂 Puas</option>
+                                    <option value="Cukup Puas">😐 Cukup Puas</option>
+                                    <option value="Kurang Puas">🙁 Kurang Puas</option>
+                                    <option value="Tidak Puas">😞 Tidak Puas</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="form-group">
