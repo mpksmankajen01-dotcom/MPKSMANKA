@@ -903,7 +903,8 @@ body {
 }
 
 .game-answer-input {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     padding: 13px 16px;
     border-radius: 14px;
     border: 2px solid var(--sky-200);
@@ -941,6 +942,7 @@ body {
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .game-keypad-grid {
@@ -1351,6 +1353,24 @@ input:checked + .slider:before { transform: translateX(24px); }
 
     .gallery-ticker-container.grid-mode .gallery-track {
         grid-template-columns: 1fr;
+    }
+
+    .game-card-box {
+        padding: 20px 14px;
+    }
+
+    .game-answer-bar {
+        gap: 8px;
+    }
+
+    .game-answer-input {
+        padding: 11px 10px;
+        font-size: 1.05rem;
+    }
+
+    .game-submit-btn {
+        padding: 0 14px;
+        font-size: 0.9rem;
     }
 
     .game-question-text {
