@@ -630,7 +630,6 @@ function generateMathQuestion() {
         answerInput.value = "";
         answerInput.classList.remove('is-correct', 'is-wrong');
         answerInput.disabled = false;
-        answerInput.focus();
     }
 }
 
@@ -639,19 +638,16 @@ function appendKeypadValue(val) {
     if (val === '.' && answerInput.value.includes('.')) return;
     if (answerInput.value.length >= 8) return;
     answerInput.value += val;
-    answerInput.focus();
 }
 
 function backspaceKeypadValue() {
     if (!answerInput || isAnswerLocked) return;
     answerInput.value = answerInput.value.slice(0, -1);
-    answerInput.focus();
 }
 
 function clearKeypadValue() {
     if (!answerInput || isAnswerLocked) return;
     answerInput.value = "";
-    answerInput.focus();
 }
 
 function submitMathAnswer() {
