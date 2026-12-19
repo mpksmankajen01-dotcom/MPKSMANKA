@@ -210,7 +210,7 @@
 
                     <div id="gameStartScreen" style="text-align: center; padding: 20px;">
                         <h3 style="margin-bottom: 15px; color: var(--logo-blue-dark);">Siap Menguji Kecepatan Hitungmu?</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">(<strong>update</strong>) Jawab soal uraian (+, -, ×, ÷, pecahan, persen, kuadrat, akar) dalam 30 detik. <strong>Benar +2s</strong>, <strong>Salah -2s</strong>!</p>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Jawab soal uraian (+, -, ×, ÷, pecahan, persen, kuadrat, akar) dalam 30 detik. <strong>Benar +2s</strong>, <strong>Salah -2s</strong>!</p>
                         <button class="btn-primary" onclick="startGame()"><i class="fa-solid fa-play"></i> Mulai Game Sekarang</button>
                     </div>
 
@@ -257,7 +257,17 @@
                             <input type="text" id="playerName" placeholder="Contoh: Budi (XI IPA)" maxlength="20">
                         </div>
                         <button class="btn-submit" id="saveScoreBtn" onclick="saveScore()"><i class="fa-solid fa-floppy-disk"></i> Simpan Skor ke Papan Rangking</button>
-                        <button class="btn-outline" style="margin-top: 12px; width: 100%;" onclick="startGame()"><i class="fa-solid fa-rotate-right"></i> Main Lagi</button>
+                        <button type="button" id="replayGameBtn" class="btn-outline" style="margin-top: 12px; width: 100%;" onclick="requestReplayGame()"><i class="fa-solid fa-rotate-right"></i> Main Lagi</button>
+                        <div id="replayConfirmBox" class="replay-confirm-box hidden">
+                            <p class="replay-confirm-text">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Yakin ingin mulai ulang? Skor saat ini belum tersimpan jika belum menekan <strong>Simpan Skor</strong>.
+                            </p>
+                            <div class="replay-confirm-actions">
+                                <button type="button" class="btn-primary" onclick="confirmReplayGame()">Ya, Mulai Lagi</button>
+                                <button type="button" class="btn-outline" onclick="cancelReplayGame()">Batal</button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- PAPAN RANGKING -->
