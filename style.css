@@ -1003,6 +1003,29 @@ body {
     animation: shakeSoft 0.45s ease;
 }
 
+.replay-confirm-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--gold-soft);
+    border: 1.5px solid var(--logo-gold);
+    text-align: center;
+}
+
+.replay-confirm-text {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--logo-blue-dark);
+    margin-bottom: 10px;
+}
+
+.replay-confirm-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
 @keyframes pulseSoft {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
