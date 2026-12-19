@@ -491,6 +491,8 @@ const timeLeftEl = document.getElementById('timeLeft');
 const finalScoreEl = document.getElementById('finalScore');
 const playerNameInput = document.getElementById('playerName');
 const leaderboardList = document.getElementById('leaderboardList');
+const replayConfirmBox = document.getElementById('replayConfirmBox');
+const replayGameBtn = document.getElementById('replayGameBtn');
 
 function renderTimeLeft() {
     if (timeLeftEl) timeLeftEl.textContent = Math.max(0, timeLeft);
@@ -529,6 +531,7 @@ function triggerTimeDeltaAnim(deltaSeconds) {
 }
 
 function startGame() {
+    cancelReplayGame();
     score = 0;
     timeLeft = 30;
     isAnswerLocked = false;
@@ -701,8 +704,29 @@ if (answerInput) {
     });
 }
 
+function requestReplayGame() {
+    if (score === 0) {
+        confirmReplayGame();
+        return;
+    }
+
+    if (replayConfirmBox) replayConfirmBox.classList.remove('hidden');
+    if (replayGameBtn) replayGameBtn.classList.add('hidden');
+}
+
+function cancelReplayGame() {
+    if (replayConfirmBox) replayConfirmBox.classList.add('hidden');
+    if (replayGameBtn) replayGameBtn.classList.remove('hidden');
+}
+
+function confirmReplayGame() {
+    cancelReplayGame();
+    startGame();
+}
+
 function endGame() {
     isAnswerLocked = true;
+    cancelReplayGame();
     if (gamePlayArea) gamePlayArea.classList.add('hidden');
     if (gameOverArea) gameOverArea.classList.remove('hidden');
     if (finalScoreEl) finalScoreEl.textContent = score;
