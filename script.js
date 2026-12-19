@@ -46,7 +46,6 @@ function parseAgendaDate(rawDateStr) {
     const str = String(rawDateStr || "").trim();
     if (!str) return null;
 
-    // 1. Format YYYY-MM-DD (contoh: 2027-01-21)
     let match = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
     if (match) {
         const y = Number(match[1]);
@@ -55,7 +54,6 @@ function parseAgendaDate(rawDateStr) {
         return new Date(y, m, d, 0, 0, 0, 0);
     }
 
-    // 2. Format DD/MM/YYYY atau DD-MM-YYYY (contoh: 21/01/2027)
     match = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
     if (match) {
         const d = Number(match[1]);
@@ -64,7 +62,6 @@ function parseAgendaDate(rawDateStr) {
         return new Date(y, m, d, 0, 0, 0, 0);
     }
 
-    // 3. Fallback Date bawaan
     const parsed = new Date(str);
     if (!isNaN(parsed.getTime())) {
         return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 0, 0, 0, 0);
@@ -197,7 +194,7 @@ async function loadAgendaCountdowns() {
 // =========================================
 let globalGalleryData = [];
 let currentCategoryFilter = 'all';
-let currentGalleryMode = 'ticker'; // Mode awal: 'ticker' atau 'grid'
+let currentGalleryMode = 'ticker';
 
 async function loadDynamicGalleryTicker() {
     const galleryTrack = document.getElementById('galleryTrack');
@@ -220,7 +217,6 @@ async function loadDynamicGalleryTicker() {
     }
 }
 
-// Fungsi untuk mengganti mode Galeri (Ticker vs Grid)
 function switchGalleryMode(mode) {
     currentGalleryMode = mode;
     const container = document.getElementById('galleryContainer');
@@ -242,7 +238,6 @@ function switchGalleryMode(mode) {
     applyGalleryFilters();
 }
 
-// Render item ke ticker atau grid
 function renderTickerItems(data) {
     const galleryTrack = document.getElementById('galleryTrack');
     if (!galleryTrack) return;
@@ -360,16 +355,16 @@ function spawnModalEmojis() {
         for (let attempt = 0; attempt < 25; attempt++) {
             const side = Math.floor(Math.random() * 4);
 
-            if (side === 0) { // Atas
+            if (side === 0) {
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = -16;
-            } else if (side === 1) { // Bawah
+            } else if (side === 1) {
                 posX = Math.random() * Math.max(20, rect.width - 24);
                 posY = rect.height - 10;
-            } else if (side === 2) { // Kiri
+            } else if (side === 2) {
                 posX = -16;
                 posY = Math.random() * Math.max(20, rect.height - 24);
-            } else { // Kanan
+            } else {
                 posX = rect.width - 10;
                 posY = Math.random() * Math.max(20, rect.height - 24);
             }
@@ -474,29 +469,72 @@ function escapeHtml(text) {
 }
 
 // =========================================
-// 5. MINI GAME SPEED MATH
+// 5. MINI GAME SPEED MATH (URAIAN + KEYPAD)
 // =========================================
 let score = 0;
 let timeLeft = 30;
 let timerInterval = null;
-let currentCorrectAnswer = 0;
+let currentAnswerNum = 0;
+let isAnswerLocked = false;
+let timeDeltaTimeout = null;
+let timerBadgeTimeout = null;
 
 const gameStartScreen = document.getElementById('gameStartScreen');
 const gamePlayArea = document.getElementById('gamePlayArea');
 const gameOverArea = document.getElementById('gameOverArea');
 const questionArea = document.getElementById('gameQuestionArea');
-const optionsArea = document.getElementById('gameOptionsArea');
+const timeDeltaEl = document.getElementById('gameTimeDelta');
+const answerInput = document.getElementById('gameAnswerInput');
+const gameTimerBadge = document.getElementById('gameTimer');
 const currentScoreEl = document.getElementById('currentScore');
 const timeLeftEl = document.getElementById('timeLeft');
 const finalScoreEl = document.getElementById('finalScore');
 const playerNameInput = document.getElementById('playerName');
 const leaderboardList = document.getElementById('leaderboardList');
 
+function renderTimeLeft() {
+    if (timeLeftEl) timeLeftEl.textContent = Math.max(0, timeLeft);
+}
+
+function triggerTimeDeltaAnim(deltaSeconds) {
+    const deltaClass = deltaSeconds > 0 ? 'plus' : 'minus';
+    const badgeClass = deltaSeconds > 0 ? 'time-plus' : 'time-minus';
+
+    if (timeDeltaEl) {
+        clearTimeout(timeDeltaTimeout);
+        timeDeltaEl.textContent = deltaSeconds > 0 ? `+${deltaSeconds}s` : `${deltaSeconds}s`;
+        timeDeltaEl.classList.remove('plus', 'minus');
+
+        requestAnimationFrame(() => {
+            timeDeltaEl.classList.add(deltaClass);
+        });
+
+        timeDeltaTimeout = setTimeout(() => {
+            timeDeltaEl.classList.remove('plus', 'minus');
+        }, 760);
+    }
+
+    if (gameTimerBadge) {
+        clearTimeout(timerBadgeTimeout);
+        gameTimerBadge.classList.remove('time-plus', 'time-minus');
+
+        requestAnimationFrame(() => {
+            gameTimerBadge.classList.add(badgeClass);
+        });
+
+        timerBadgeTimeout = setTimeout(() => {
+            gameTimerBadge.classList.remove('time-plus', 'time-minus');
+        }, 480);
+    }
+}
+
 function startGame() {
     score = 0;
     timeLeft = 30;
+    isAnswerLocked = false;
+
     if (currentScoreEl) currentScoreEl.textContent = score;
-    if (timeLeftEl) timeLeftEl.textContent = timeLeft;
+    renderTimeLeft();
 
     if (gameStartScreen) gameStartScreen.classList.add('hidden');
     if (gameOverArea) gameOverArea.classList.add('hidden');
@@ -507,7 +545,7 @@ function startGame() {
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(() => {
         timeLeft--;
-        if (timeLeftEl) timeLeftEl.textContent = timeLeft;
+        renderTimeLeft();
         if (timeLeft <= 0) {
             clearInterval(timerInterval);
             endGame();
@@ -515,80 +553,160 @@ function startGame() {
     }, 1000);
 }
 
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
 function generateMathQuestion() {
-    const ops = ['+', '-', '×', '÷'];
-    const op = ops[Math.floor(Math.random() * ops.length)];
-    let num1, num2, answer;
+    isAnswerLocked = false;
+    const types = [
+        'add', 'sub', 'mul', 'div',
+        'frac_add', 'frac_of', 'percent', 'square', 'sqrt', 'combo'
+    ];
+    const type = pickRandom(types);
 
-    if (op === '+') {
-        num1 = Math.floor(Math.random() * 40) + 1;
-        num2 = Math.floor(Math.random() * 40) + 1;
-        answer = num1 + num2;
-    } else if (op === '-') {
-        num1 = Math.floor(Math.random() * 40) + 1;
-        num2 = Math.floor(Math.random() * 40) + 1;
-        if (num1 < num2) { let temp = num1; num1 = num2; num2 = temp; }
-        answer = num1 - num2;
-    } else if (op === '×') {
-        num1 = Math.floor(Math.random() * 10) + 1;
-        num2 = Math.floor(Math.random() * 10) + 1;
-        answer = num1 * num2;
+    let questionText = "";
+    let answer = 0;
+
+    if (type === 'add') {
+        const a = Math.floor(Math.random() * 45) + 5;
+        const b = Math.floor(Math.random() * 45) + 5;
+        questionText = `${a} + ${b} = ?`;
+        answer = a + b;
+    } else if (type === 'sub') {
+        let a = Math.floor(Math.random() * 50) + 10;
+        let b = Math.floor(Math.random() * 40) + 1;
+        if (a < b) [a, b] = [b, a];
+        questionText = `${a} - ${b} = ?`;
+        answer = a - b;
+    } else if (type === 'mul') {
+        const a = Math.floor(Math.random() * 11) + 2;
+        const b = Math.floor(Math.random() * 11) + 2;
+        questionText = `${a} × ${b} = ?`;
+        answer = a * b;
+    } else if (type === 'div') {
+        const b = Math.floor(Math.random() * 9) + 2;
+        const ans = Math.floor(Math.random() * 11) + 2;
+        questionText = `${b * ans} ÷ ${b} = ?`;
+        answer = ans;
+    } else if (type === 'frac_add') {
+        const den = pickRandom([2, 3, 4, 5, 6, 8, 10]);
+        const n1 = Math.floor(Math.random() * (den * 2)) + 1;
+        const n2 = den - (n1 % den || den);
+        questionText = `${n1}/${den} + ${n2}/${den} = ?`;
+        answer = (n1 + n2) / den;
+    } else if (type === 'frac_of') {
+        const den = pickRandom([2, 3, 4, 5, 10]);
+        const num = Math.floor(Math.random() * (den - 1)) + 1;
+        const base = den * (Math.floor(Math.random() * 6) + 2);
+        questionText = `${num}/${den} dari ${base} = ?`;
+        answer = (num * base) / den;
+    } else if (type === 'percent') {
+        const pct = pickRandom([10, 20, 25, 50, 75]);
+        const mult = pickRandom([1, 2, 3, 4, 6, 8]);
+        const base = (pct === 75 || pct === 25 ? 4 : 10) * mult;
+        questionText = `${pct}% dari ${base} = ?`;
+        answer = (pct / 100) * base;
+    } else if (type === 'square') {
+        const n = Math.floor(Math.random() * 12) + 2;
+        questionText = `${n}² = ?`;
+        answer = n * n;
+    } else if (type === 'sqrt') {
+        const n = Math.floor(Math.random() * 11) + 2;
+        questionText = `√${n * n} = ?`;
+        answer = n;
     } else {
-        num2 = Math.floor(Math.random() * 9) + 1;
-        let multiplier = Math.floor(Math.random() * 9) + 1;
-        num1 = num2 * multiplier;
-        answer = multiplier;
+        const a = Math.floor(Math.random() * 8) + 2;
+        const b = Math.floor(Math.random() * 6) + 2;
+        const c = Math.floor(Math.random() * 12) + 1;
+        questionText = `${a} × ${b} + ${c} = ?`;
+        answer = a * b + c;
     }
 
-    currentCorrectAnswer = answer;
-    if (questionArea) questionArea.textContent = `${num1} ${op} ${num2} = ?`;
+    currentAnswerNum = Number(answer.toFixed(2));
+    if (questionArea) questionArea.textContent = questionText;
 
-    let options = [answer];
-    while (options.length < 4) {
-        let wrongAnswer = answer + (Math.floor(Math.random() * 10) - 5);
-        if (wrongAnswer !== answer && !options.includes(wrongAnswer) && wrongAnswer >= 0) {
-            options.push(wrongAnswer);
-        }
-    }
-    options.sort(() => Math.random() - 0.5);
-
-    if (optionsArea) {
-        optionsArea.innerHTML = "";
-        options.forEach(opt => {
-            const btn = document.createElement('button');
-            btn.className = 'game-option-btn';
-            btn.textContent = opt;
-            btn.onclick = () => checkMathAnswer(opt, btn);
-            optionsArea.appendChild(btn);
-        });
+    if (answerInput) {
+        answerInput.value = "";
+        answerInput.classList.remove('is-correct', 'is-wrong');
+        answerInput.disabled = false;
+        answerInput.focus();
     }
 }
 
-function checkMathAnswer(selectedOption, buttonElement) {
-    const allButtons = optionsArea.querySelectorAll('.game-option-btn');
-    allButtons.forEach(btn => btn.disabled = true);
+function appendKeypadValue(val) {
+    if (!answerInput || isAnswerLocked) return;
+    if (val === '.' && answerInput.value.includes('.')) return;
+    if (answerInput.value.length >= 8) return;
+    answerInput.value += val;
+    answerInput.focus();
+}
 
-    if (selectedOption === currentCorrectAnswer) {
-        buttonElement.classList.add('correct');
+function backspaceKeypadValue() {
+    if (!answerInput || isAnswerLocked) return;
+    answerInput.value = answerInput.value.slice(0, -1);
+    answerInput.focus();
+}
+
+function clearKeypadValue() {
+    if (!answerInput || isAnswerLocked) return;
+    answerInput.value = "";
+    answerInput.focus();
+}
+
+function submitMathAnswer() {
+    if (!answerInput || isAnswerLocked) return;
+    const raw = answerInput.value.trim();
+    if (!raw || raw === '.') return;
+
+    const userVal = Number(raw);
+    if (Number.isNaN(userVal)) return;
+
+    isAnswerLocked = true;
+    answerInput.disabled = true;
+
+    const isCorrect = Math.abs(userVal - currentAnswerNum) < 0.01;
+
+    if (isCorrect) {
         score++;
+        timeLeft += 2;
         if (currentScoreEl) currentScoreEl.textContent = score;
+        renderTimeLeft();
+        answerInput.classList.add('is-correct');
+        triggerTimeDeltaAnim(2);
     } else {
-        buttonElement.classList.add('wrong');
-        allButtons.forEach(btn => {
-            if (parseInt(btn.textContent) === currentCorrectAnswer) {
-                btn.classList.add('correct');
-            }
-        });
+        timeLeft = Math.max(0, timeLeft - 2);
+        renderTimeLeft();
+        answerInput.classList.add('is-wrong');
+        triggerTimeDeltaAnim(-2);
+    }
+
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        setTimeout(endGame, 320);
+        return;
     }
 
     setTimeout(() => {
         if (timeLeft > 0) {
             generateMathQuestion();
         }
-    }, 350);
+    }, 320);
+}
+
+if (answerInput) {
+    answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitMathAnswer();
+        } else if (e.key === 'Escape') {
+            clearKeypadValue();
+        }
+    });
 }
 
 function endGame() {
+    isAnswerLocked = true;
     if (gamePlayArea) gamePlayArea.classList.add('hidden');
     if (gameOverArea) gameOverArea.classList.remove('hidden');
     if (finalScoreEl) finalScoreEl.textContent = score;
