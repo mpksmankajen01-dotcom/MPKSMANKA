@@ -210,13 +210,42 @@
 
                     <div id="gameStartScreen" style="text-align: center; padding: 20px;">
                         <h3 style="margin-bottom: 15px; color: var(--logo-blue-dark);">Siap Menguji Kecepatan Hitungmu?</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Kamu punya waktu 30 detik untuk menjawab soal penjumlahan (+), pengurangan (-), perkalian (×), dan pembagian (÷).</p>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Jawab soal uraian (+, -, ×, ÷, pecahan, persen, kuadrat, akar) dalam 30 detik. <strong>Benar +2s</strong>, <strong>Salah -2s</strong>!</p>
                         <button class="btn-primary" onclick="startGame()"><i class="fa-solid fa-play"></i> Mulai Game Sekarang</button>
                     </div>
 
                     <div id="gamePlayArea" class="hidden">
-                        <div id="gameQuestionArea" style="font-size: 2.2rem; font-weight: 800; color: var(--logo-blue-dark); margin-bottom: 20px; text-align: center;"></div>
-                        <div id="gameOptionsArea" class="game-options-grid"></div>
+                        <div class="game-question-wrap">
+                            <div id="gameQuestionArea" class="game-question-text"></div>
+                            <span id="gameTimeDelta" class="game-time-delta" aria-live="polite"></span>
+                        </div>
+
+                        <div class="game-answer-bar">
+                            <input type="text" id="gameAnswerInput" class="game-answer-input" inputmode="numeric" autocomplete="off" placeholder="Ketik / tekan angka..." aria-label="Jawaban">
+                            <button type="button" class="game-submit-btn" onclick="submitMathAnswer()">
+                                <i class="fa-solid fa-check"></i> Jawab
+                            </button>
+                        </div>
+
+                        <div id="gameKeypadArea" class="game-keypad-grid" role="group" aria-label="Keypad Angka">
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('7')">7</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('8')">8</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('9')">9</button>
+                            <button type="button" class="keypad-btn keypad-action" onclick="backspaceKeypadValue()" title="Hapus 1 digit"><i class="fa-solid fa-delete-left"></i></button>
+
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('4')">4</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('5')">5</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('6')">6</button>
+                            <button type="button" class="keypad-btn keypad-action" onclick="clearKeypadValue()" title="Bersihkan">C</button>
+
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('1')">1</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('2')">2</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('3')">3</button>
+                            <button type="button" class="keypad-btn keypad-enter" onclick="submitMathAnswer()">OK</button>
+
+                            <button type="button" class="keypad-btn keypad-zero" onclick="appendKeypadValue('0')">0</button>
+                            <button type="button" class="keypad-btn" onclick="appendKeypadValue('.')">.</button>
+                        </div>
                     </div>
 
                     <div id="gameOverArea" class="hidden" style="text-align: center; padding: 10px;">
