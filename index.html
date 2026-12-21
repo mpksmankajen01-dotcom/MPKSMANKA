@@ -32,7 +32,7 @@
                 <li><a href="#tentang">Tentang MPK</a></li>
                 <li><a href="#agenda">Agenda</a></li>
                 <li><a href="#galeri">Galeri</a></li>
-                <li><a href="#minigame">Speed Math</a></li>
+                <li><a href="#minigame">Mini Game</a></li>
                 <li><a href="#aspirasi" class="btn-nav">Ruang Curhat</a></li>
             </ul>
             <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
@@ -56,7 +56,7 @@
                     <a href="#aspirasi" class="btn-primary">
                         <i class="fa-solid fa-paper-plane"></i> Kirim Aspirasi / Curhat
                     </a>
-                    <a href="#minigame" class="btn-outline">Main Speed Math</a>
+                    <a href="#minigame" class="btn-outline">Main Mini Game</a>
                 </div>
             </div>
             <div class="hero-visual reveal">
@@ -134,7 +134,7 @@
         </div>
     </section>
 
-    <!-- AGENDA & COUNTDOWN (DI ATAS GALERI, BACKGROUND EMAS) -->
+    <!-- AGENDA & COUNTDOWN -->
     <section id="agenda" class="section bg-gold">
         <div class="container">
             <div class="section-header reveal">
@@ -149,7 +149,7 @@
         </div>
     </section>
 
-    <!-- GALERI KEGIATAN DENGAN 2 MODE (TICKER & GRID) -->
+    <!-- GALERI KEGIATAN -->
     <section id="galeri" class="section bg-soft-blue">
         <div class="container">
             <div class="section-header reveal">
@@ -158,14 +158,12 @@
                 <p>Jelajahi berbagai program kerja serta dokumentasi kegiatan di sini.</p>
             </div>
 
-            <!-- Kontrol Pencarian, Filter, & Tombol Mode Tampilan -->
             <div class="gallery-controls reveal">
                 <div class="gallery-top-controls">
                     <div class="search-input-wrapper">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="gallerySearchInput" maxlength="100" placeholder="Cari judul kegiatan atau foto..." oninput="applyGalleryFilters()">
                     </div>
-                    <!-- Toggle Mode Tampilan Galeri -->
                     <div class="view-mode-toggle">
                         <button class="mode-btn active" id="tickerModeBtn" onclick="switchGalleryMode('ticker')" title="Mode Ticker Berjalan">
                             <i class="fa-solid fa-bars-staggered"></i> Feed
@@ -183,7 +181,6 @@
                 </div>
             </div>
 
-            <!-- Area Galeri -->
             <div class="gallery-ticker-container reveal" id="galleryContainer">
                 <div class="gallery-track" id="galleryTrack">
                     <p style="text-align: center; color: var(--text-muted); width: 100%; padding: 40px;">Memuat galeri...</p>
@@ -192,16 +189,94 @@
         </div>
     </section>
 
-    <!-- MINI GAME SPEED MATH -->
+    <!-- MINI GAME (BANTU IBU KANTIN DEFAULT + SPEED MATH) -->
     <section id="minigame" class="section bg-white">
         <div class="container">
             <div class="section-header reveal">
-                <span class="section-subtitle">Tantangan Kecepatan &amp; Hitung</span>
-                <h2>Speed Math <span class="text-blue">30 Detik</span></h2>
-                <p>Jawab soal operasi bilangan matematika sebanyak mungkin dalam waktu 30 detik dan raih posisi teratas di papan rangking!</p>
+                <span id="minigameSubtitle" class="section-subtitle">Manajemen Pesanan &amp; Stok</span>
+                <h2 id="minigameTitle">Bantu Ibu Kantin <span class="text-blue">35 Detik</span></h2>
+                <p id="minigameDesc">Layani antrean pembeli tanpa nama, atur stok dan waktu masak makanan, lalu sajikan pesanan sesuai gelembung bicara sebelum waktu habis.</p>
             </div>
 
-            <div class="game-container reveal">
+            <div class="game-mode-tabs reveal" role="tablist" aria-label="Pilih Mini Game">
+                <button type="button" class="game-tab-btn active" id="tabKantin" onclick="switchMiniGameTab('kantin')">
+                    <i class="fa-solid fa-utensils"></i> Bantu Ibu Kantin
+                </button>
+                <button type="button" class="game-tab-btn" id="tabSpeedMath" onclick="switchMiniGameTab('math')">
+                    <i class="fa-solid fa-calculator"></i> Speed Math
+                </button>
+            </div>
+
+            <!-- GAME 1 (DEFAULT): BANTU IBU KANTIN -->
+            <div id="kantinGameArea" class="game-container reveal">
+                <div class="game-card-box">
+                    <div class="game-top-bar">
+                        <div class="game-score-badge"><i class="fa-solid fa-coins text-gold"></i> Pesanan: <span id="kantinScore">0</span></div>
+                        <div class="game-timer-badge" id="kantinTimer"><i class="fa-solid fa-clock text-blue"></i> Waktu: <span id="kantinTimeLeft">35</span>s</div>
+                    </div>
+
+                    <div id="kantinStartScreen" style="text-align: center; padding: 20px;">
+                        <h3 style="margin-bottom: 12px; color: var(--logo-blue-dark);">Antrean Kantin Lagi Ramai!</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Cocokkan pesanan pembeli di gelembung bicara dalam 35 detik. Perhatikan stok &amp; waktu masak. <strong>Benar +2s</strong>, <strong>Salah -2s</strong>.</p>
+                        <button type="button" class="btn-primary" onclick="startKantinGame()"><i class="fa-solid fa-play"></i> Mulai Jaga Kantin</button>
+                    </div>
+
+                    <div id="kantinPlayArea" class="hidden">
+                        <div class="kantin-customer-row">
+                            <div id="kantinCustomerAvatar" class="kantin-avatar" aria-hidden="true">🧑‍🎓</div>
+                            <div class="kantin-speech-bubble">
+                                <span class="event-badge">PESANAN SISWA</span>
+                                <div id="kantinOrderChips" class="kantin-chips"></div>
+                                <p id="kantinCustomerComment" class="kantin-comment-text" aria-live="polite"></p>
+                            </div>
+                        </div>
+
+                        <div class="kantin-stock-bar">
+                            <span class="kantin-tray-label" style="margin-bottom:0;">Nampan: <strong id="kantinTraySummary">Kosong</strong></span>
+                            <button type="button" class="btn-outline" style="padding:6px 12px;font-size:0.8rem;" onclick="restockAllKantin()">
+                                <i class="fa-solid fa-fire-burner"></i> Masak Semua
+                            </button>
+                        </div>
+
+                        <div id="kantinMenuGrid" class="kantin-menu-grid"></div>
+
+                        <div class="kantin-actions">
+                            <button type="button" class="btn-outline" onclick="clearKantinTray()">Kosongkan</button>
+                            <button type="button" class="btn-primary" onclick="serveKantinOrder()"><i class="fa-solid fa-bell-concierge"></i> Sajikan</button>
+                        </div>
+                        <p id="kantinFeedback" class="form-status" aria-live="polite"></p>
+                    </div>
+
+                    <div id="kantinOverArea" class="hidden" style="text-align: center; padding: 10px;">
+                        <h3 style="color: var(--logo-blue-dark); margin-bottom: 8px;">Jam Istirahat Selesai!</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 15px;">Pesanan Berhasil Disajikan: <strong id="kantinFinalScore" style="color: var(--logo-blue); font-size: 1.2rem;">0</strong></p>
+
+                        <div class="form-group" style="max-width: 300px; margin: 0 auto 15px; text-align: left;">
+                            <label for="kantinPlayerName" style="font-size: 0.85rem; margin-bottom: 4px;">Nama Kamu:</label>
+                            <input type="text" id="kantinPlayerName" placeholder="Contoh: Budi (XI IPA)" maxlength="20">
+                        </div>
+                        <button type="button" class="btn-submit" id="saveKantinScoreBtn" onclick="saveKantinScore()">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Skor ke Papan Rangking
+                        </button>
+                        <button type="button" id="replayKantinBtn" class="btn-outline" style="margin-top: 12px; width: 100%;" onclick="requestReplayKantin()">
+                            <i class="fa-solid fa-rotate-right"></i> Jaga Kantin Lagi
+                        </button>
+                        <div id="kantinReplayConfirmBox" class="replay-confirm-box hidden">
+                            <p class="replay-confirm-text">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Yakin ingin mulai ulang? Skor kantin saat ini belum tersimpan jika belum menekan <strong>Simpan Skor</strong>.
+                            </p>
+                            <div class="replay-confirm-actions">
+                                <button type="button" class="btn-primary" onclick="confirmReplayKantin()">Ya, Mulai Lagi</button>
+                                <button type="button" class="btn-outline" onclick="cancelReplayKantin()">Batal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME 2: SPEED MATH -->
+            <div id="mathGameArea" class="game-container hidden reveal">
                 <div class="game-card-box">
                     <div class="game-top-bar">
                         <div class="game-score-badge"><i class="fa-solid fa-trophy text-gold"></i> Skor: <span id="currentScore">0</span></div>
@@ -251,7 +326,7 @@
                     <div id="gameOverArea" class="hidden" style="text-align: center; padding: 10px;">
                         <h3 style="color: var(--logo-blue-dark); margin-bottom: 8px;">⏰ Waktu Habis!</h3>
                         <p style="color: var(--text-muted); margin-bottom: 15px;">Total Soal Dijawab Benar: <strong id="finalScore" style="color: var(--logo-blue); font-size: 1.2rem;">0</strong></p>
-                        
+
                         <div class="form-group" style="max-width: 300px; margin: 0 auto 15px; text-align: left;">
                             <label for="playerName" style="font-size: 0.85rem; margin-bottom: 4px;">Nama Kamu:</label>
                             <input type="text" id="playerName" placeholder="Contoh: Budi (XI IPA)" maxlength="20">
@@ -269,10 +344,17 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <!-- PAPAN RANGKING -->
-                    <div id="persistentLeaderboard" style="margin-top: 25px; padding-top: 20px; border-top: 1.5px solid var(--sky-200); text-align: left;">
-                        <h4 style="color: var(--logo-blue-dark); margin-bottom: 10px; font-size: 1rem;"><i class="fa-solid fa-ranking-star text-gold"></i> Papan Rangking (Top Skor)</h4>
+            <!-- PAPAN RANGKING TERPISAH (BERBAGI WADAH PER MODE) -->
+            <div class="game-container reveal" style="margin-top: 22px;">
+                <div class="game-card-box" style="padding: 22px 26px;">
+                    <div id="persistentLeaderboard" style="text-align: left;">
+                        <h4 style="color: var(--logo-blue-dark); margin-bottom: 10px; font-size: 1rem;">
+                            <i class="fa-solid fa-ranking-star text-gold"></i>
+                            Papan Rangking — <span id="leaderboardModeLabel">Bantu Ibu Kantin</span>
+                        </h4>
                         <ul id="leaderboardList" style="list-style: none; padding: 0; font-size: 0.9rem;">
                             <li style="color: var(--text-muted); padding: 5px 0;">Memuat papan rangking...</li>
                         </ul>
