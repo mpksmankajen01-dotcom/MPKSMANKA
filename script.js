@@ -836,9 +836,9 @@ function serveKantinOrder() {
         kantinScore++;
         kantinTimeLeft += 2;
         setKantinCustomerComment(pickRandom(KANTIN_COMMENTS_OK), 'is-ok');
-        triggerKantinTimeDelta(2);
+        triggerKantinTimeDelta(4);
         if (feedback) {
-            feedback.textContent = '✓ Pesanan pas! +2s';
+            feedback.textContent = '✓ Pesanan pas! +4s';
             feedback.style.color = '#15803d';
         }
     } else {
