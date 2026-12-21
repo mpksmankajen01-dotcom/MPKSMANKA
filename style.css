@@ -39,13 +39,8 @@ body {
     font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands";
 }
 
-.fa-solid {
-    font-weight: 900;
-}
-
-.fa-regular {
-    font-weight: 400;
-}
+.fa-solid { font-weight: 900; }
+.fa-regular { font-weight: 400; }
 
 .container {
     width: 90%;
@@ -259,9 +254,7 @@ body {
     overflow: hidden;
 }
 
-.floating {
-    animation: floatAnim 4.5s ease-in-out infinite;
-}
+.floating { animation: floatAnim 4.5s ease-in-out infinite; }
 
 @keyframes floatAnim {
     0%, 100% { transform: translateY(0px); }
@@ -358,9 +351,7 @@ body {
     border-bottom: 1.5px solid rgba(229, 193, 56, 0.55);
 }
 
-#agenda {
-    scroll-margin-top: 88px;
-}
+#agenda { scroll-margin-top: 88px; }
 
 .countdown-container-grid {
     display: grid;
@@ -515,7 +506,7 @@ body {
 .section-header {
     text-align: center;
     max-width: 680px;
-    margin: 0 auto 50px;
+    margin: 0 auto 36px;
 }
 
 .section-subtitle {
@@ -595,10 +586,7 @@ body {
 /* =========================================
    GALERI (2 MODE: TICKER VS GRID)
 ========================================= */
-.gallery-controls {
-    max-width: 750px;
-    margin: 0 auto 30px;
-}
+.gallery-controls { max-width: 750px; margin: 0 auto 30px; }
 
 .gallery-top-controls {
     display: flex;
@@ -632,9 +620,7 @@ body {
     transition: border-color 0.3s;
 }
 
-.search-input-wrapper input:focus {
-    border-color: var(--logo-blue);
-}
+.search-input-wrapper input:focus { border-color: var(--logo-blue); }
 
 .view-mode-toggle {
     display: inline-flex;
@@ -713,16 +699,13 @@ body {
     animation: scrollUp 30s linear infinite;
 }
 
-.gallery-track.paused {
-    animation-play-state: paused;
-}
+.gallery-track.paused { animation-play-state: paused; }
 
 @keyframes scrollUp {
     0% { transform: translateY(0); }
     100% { transform: translateY(-50%); }
 }
 
-/* Mode Grid Terbuka Tanpa Batas Kontainer */
 .gallery-ticker-container.grid-mode {
     height: auto !important;
     max-height: none !important;
@@ -763,9 +746,7 @@ body {
     object-fit: cover;
 }
 
-.ticker-card-body {
-    padding: 18px;
-}
+.ticker-card-body { padding: 18px; }
 
 .gallery-tag {
     display: inline-block;
@@ -814,12 +795,39 @@ body {
 }
 
 /* =========================================
-   MINI GAME SPEED MATH
+   MINI GAME (TABS, KANTIN & SPEED MATH)
 ========================================= */
-.game-container {
-    max-width: 750px;
-    margin: 0 auto;
+.game-mode-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
 }
+
+.game-tab-btn {
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: 1.5px solid var(--sky-200);
+    background: var(--sky-50);
+    color: var(--logo-blue-dark);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.game-tab-btn:active { transform: scale(0.96); }
+
+.game-tab-btn.active {
+    background: var(--logo-blue);
+    color: var(--white);
+    border-color: var(--logo-blue);
+}
+
+.game-container { max-width: 750px; margin: 0 auto; }
 
 .game-card-box {
     background: linear-gradient(135deg, var(--sky-50), var(--white));
@@ -827,6 +835,12 @@ body {
     border-radius: 24px;
     padding: 35px;
     box-shadow: var(--shadow-soft);
+    animation: gameCardFadeIn 0.28s ease-out;
+}
+
+@keyframes gameCardFadeIn {
+    0% { opacity: 0.35; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
 }
 
 .game-top-bar {
@@ -839,6 +853,7 @@ body {
 }
 
 .game-score-badge, .game-timer-badge {
+    position: relative;
     background: var(--white);
     padding: 8px 18px;
     border-radius: 50px;
@@ -848,6 +863,8 @@ body {
     border: 1.5px solid var(--sky-200);
     box-shadow: 0 4px 10px rgba(0,0,0,0.03);
 }
+
+.game-score-badge.is-bump { animation: pulseSoft 0.32s ease; }
 
 .game-question-wrap {
     position: relative;
@@ -917,9 +934,7 @@ body {
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.game-answer-input:focus {
-    border-color: var(--logo-blue);
-}
+.game-answer-input:focus { border-color: var(--logo-blue); }
 
 .game-answer-input.is-correct {
     border-color: #10b981;
@@ -966,19 +981,14 @@ body {
     touch-action: manipulation;
 }
 
-.keypad-btn:active {
-    transform: scale(0.95);
-}
+.keypad-btn:active { transform: scale(0.95); }
 
 .keypad-btn:hover {
     background: var(--sky-100);
     border-color: var(--logo-blue);
 }
 
-.keypad-action {
-    background: var(--sky-50);
-    color: var(--logo-blue);
-}
+.keypad-action { background: var(--sky-50); color: var(--logo-blue); }
 
 .keypad-enter {
     grid-row: span 2;
@@ -987,9 +997,7 @@ body {
     border-color: var(--logo-blue-dark);
 }
 
-.keypad-zero {
-    grid-column: span 2;
-}
+.keypad-zero { grid-column: span 2; }
 
 .game-timer-badge.time-plus {
     border-color: #10b981;
@@ -1001,6 +1009,201 @@ body {
     border-color: #ef4444;
     color: #dc2626;
     animation: shakeSoft 0.45s ease;
+}
+
+/* Bantu Ibu Kantin + Animasi + Progress Masak */
+.kantin-customer-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.kantin-avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: var(--sky-100);
+    border: 2px solid var(--logo-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.kantin-avatar.is-entering { animation: kantinPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.kantin-speech-bubble {
+    flex: 1;
+    min-width: 0;
+    background: var(--white);
+    border: 1.5px solid var(--logo-gold);
+    border-radius: 16px;
+    padding: 12px 14px;
+}
+
+.kantin-speech-bubble.is-entering { animation: kantinBubbleIn 0.34s ease-out both; }
+
+.kantin-speech-bubble.is-ok {
+    border-color: #10b981;
+    background: #f0fdf4;
+    animation: pulseSoft 0.38s ease;
+}
+
+.kantin-speech-bubble.is-warn {
+    border-color: #ef4444;
+    background: #fef2f2;
+    animation: shakeSoft 0.38s ease;
+}
+
+@keyframes kantinPopIn {
+    0% { transform: scale(0.72) translateY(8px); opacity: 0.25; }
+    70% { transform: scale(1.09) translateY(-2px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes kantinBubbleIn {
+    0% { transform: translateY(10px) scale(0.96); opacity: 0.2; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.kantin-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.kantin-chip {
+    background: var(--gold-soft);
+    color: var(--logo-blue-dark);
+    border: 1px solid var(--logo-gold);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    animation: chipPop 0.25s ease-out both;
+}
+
+@keyframes chipPop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.kantin-comment-text {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--logo-blue-dark);
+    min-height: 1.2em;
+}
+
+.kantin-comment-text.is-ok { color: #15803d; }
+.kantin-comment-text.is-warn { color: #dc2626; }
+
+.kantin-stock-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.kantin-tray-label {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.kantin-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.kantin-item-btn {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 8px;
+    border-radius: 14px;
+    border: 1.5px solid var(--sky-200);
+    background: var(--white);
+    color: var(--logo-blue-dark);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.kantin-item-btn:active { transform: scale(0.95); }
+
+.kantin-item-btn.is-empty {
+    border-style: dashed;
+    border-color: var(--logo-gold-dark);
+    background: #fffbeb;
+}
+
+.kantin-item-btn.is-cooking {
+    border-color: var(--logo-gold-dark);
+    background: var(--gold-soft);
+}
+
+.kantin-item-btn.is-picked {
+    border-color: var(--logo-blue);
+    background: var(--sky-100);
+    animation: pulseSoft 0.28s ease;
+}
+
+.kantin-item-meta {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.kantin-item-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--logo-gold);
+    color: var(--logo-blue-dark);
+}
+
+.kantin-item-btn.is-cooking .kantin-item-badge {
+    background: var(--logo-blue);
+    color: var(--white);
+}
+
+.kantin-cook-track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 999px;
+    background: rgba(27, 107, 179, 0.14);
+    overflow: hidden;
+}
+
+.kantin-cook-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--logo-gold), var(--logo-blue));
+    transition: width 0.35s linear;
+}
+
+.kantin-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
 }
 
 .replay-confirm-box {
@@ -1026,6 +1229,23 @@ body {
     flex-wrap: wrap;
 }
 
+.leaderboard-row-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    background: var(--sky-50);
+    border-radius: 8px;
+    border: 1.5px solid var(--sky-200);
+    font-weight: 600;
+    animation: boardRowIn 0.22s ease-out both;
+}
+
+@keyframes boardRowIn {
+    0% { opacity: 0; transform: translateY(5px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes pulseSoft {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
@@ -1040,10 +1260,7 @@ body {
 /* =========================================
    RUANG ASPIRASI & CURHAT
 ========================================= */
-.aspirasi-single-wrapper {
-    max-width: 680px;
-    margin: 0 auto;
-}
+.aspirasi-single-wrapper { max-width: 680px; margin: 0 auto; }
 
 .form-card-centered {
     background: var(--white);
@@ -1302,25 +1519,15 @@ input:checked + .slider:before { transform: translateX(24px); }
 }
 
 @media (max-width: 900px) {
-    .gallery-top-controls {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    .view-mode-toggle {
-        justify-content: center;
-    }
-    .gallery-ticker-container.grid-mode .gallery-track {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .gallery-top-controls { flex-direction: column; align-items: stretch; }
+    .view-mode-toggle { justify-content: center; }
+    .gallery-ticker-container.grid-mode .gallery-track { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 850px) {
-    .hero-grid, .about-intro, .pillars-grid {
-        grid-template-columns: 1fr;
-    }
+    .hero-grid, .about-intro, .pillars-grid { grid-template-columns: 1fr; }
     .about-logo-box { max-width: 240px; margin: 0 auto; }
     .hero-content h1 { font-size: 2.2rem; }
-    
     .menu-toggle { display: block !important; }
     
     .nav-links {
@@ -1338,70 +1545,22 @@ input:checked + .slider:before { transform: translateX(24px); }
         text-align: center;
     }
 
-    .nav-links.active {
-        display: flex !important;
-    }
-
-    .nav-links a {
-        padding: 8px 0;
-        width: 100%;
-        display: block;
-    }
-
-    .btn-nav {
-        display: inline-block;
-        width: auto !important;
-        margin: 0 auto;
-    }
+    .nav-links.active { display: flex !important; }
+    .nav-links a { padding: 8px 0; width: 100%; display: block; }
+    .btn-nav { display: inline-block; width: auto !important; margin: 0 auto; }
 }
 
 @media (max-width: 600px) {
-    .gallery-controls {
-        margin-bottom: 24px;
-    }
-
-    .search-input-wrapper input {
-        padding: 12px 14px 12px 44px;
-        font-size: 0.9rem;
-    }
-
-    .filter-buttons {
-        gap: 6px;
-    }
-
-    .filter-btn {
-        padding: 7px 12px;
-        font-size: 0.78rem;
-    }
-
-    .gallery-ticker-container.grid-mode .gallery-track {
-        grid-template-columns: 1fr;
-    }
-
-    .game-card-box {
-        padding: 20px 14px;
-    }
-
-    .game-answer-bar {
-        gap: 8px;
-    }
-
-    .game-answer-input {
-        padding: 11px 10px;
-        font-size: 1.05rem;
-    }
-
-    .game-submit-btn {
-        padding: 0 14px;
-        font-size: 0.9rem;
-    }
-
-    .game-question-text {
-        font-size: 1.65rem;
-    }
-
-    .keypad-btn {
-        padding: 12px 8px;
-        font-size: 1.05rem;
-    }
+    .gallery-controls { margin-bottom: 24px; }
+    .search-input-wrapper input { padding: 12px 14px 12px 44px; font-size: 0.9rem; }
+    .filter-buttons { gap: 6px; }
+    .filter-btn { padding: 7px 12px; font-size: 0.78rem; }
+    .gallery-ticker-container.grid-mode .gallery-track { grid-template-columns: 1fr; }
+    .game-card-box { padding: 20px 14px; }
+    .game-answer-bar { gap: 8px; }
+    .game-answer-input { padding: 11px 10px; font-size: 1.05rem; }
+    .game-submit-btn { padding: 0 14px; font-size: 0.9rem; }
+    .game-question-text { font-size: 1.65rem; }
+    .keypad-btn { padding: 12px 8px; font-size: 1.05rem; }
+    .kantin-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
