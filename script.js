@@ -834,7 +834,7 @@ function serveKantinOrder() {
 
     if (isMatch) {
         kantinScore++;
-        kantinTimeLeft += 2;
+        kantinTimeLeft += 4;
         setKantinCustomerComment(pickRandom(KANTIN_COMMENTS_OK), 'is-ok');
         triggerKantinTimeDelta(4);
         if (feedback) {
