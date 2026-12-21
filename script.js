@@ -387,11 +387,12 @@ function replayAnimation(el, className, durationMs = 450) {
 }
 
 // =========================================
-// 5. TAB SWITCHER & PAPAN RANGKING (CACHE INSTAN)
+// 5. TAB SWITCHER, RESET & PAPAN RANGKING
 // =========================================
 let activeLeaderboardMode = 'kantin';
 let leaderboardCache = [];
 let leaderboardRequestSeq = 0;
+let tabSwitchTimeout = null;
 
 const leaderboardList = document.getElementById('leaderboardList');
 const leaderboardModeLabel = document.getElementById('leaderboardModeLabel');
@@ -450,28 +451,92 @@ function renderLeaderboardRows(rows, mode) {
     });
 }
 
+function resetKantinToStart() {
+    stopKantinLoops();
+    cancelReplayKantin();
+    kantinScore = 0;
+    kantinTimeLeft = 35;
+    kantinTargetOrder = [];
+    kantinTray = [];
+    kantinStock = {};
+    kantinCooking = {};
+    setKantinCustomerComment('');
+
+    const scoreEl = document.getElementById('kantinScore');
+    const timeEl = document.getElementById('kantinTimeLeft');
+    const feedback = document.getElementById('kantinFeedback');
+    if (scoreEl) scoreEl.textContent = '0';
+    if (timeEl) timeEl.textContent = '35';
+    if (feedback) feedback.textContent = '';
+
+    document.getElementById('kantinPlayArea')?.classList.add('hidden');
+    document.getElementById('kantinOverArea')?.classList.add('hidden');
+    document.getElementById('kantinStartScreen')?.classList.remove('hidden');
+}
+
+function resetMathToStart() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    clearTimeout(timeDeltaTimeout);
+    clearTimeout(timerBadgeTimeout);
+    cancelReplayGame();
+    score = 0;
+    timeLeft = 30;
+    isAnswerLocked = true;
+
+    if (currentScoreEl) currentScoreEl.textContent = '0';
+    renderTimeLeft();
+    if (answerInput) {
+        answerInput.value = '';
+        answerInput.classList.remove('is-correct', 'is-wrong');
+        answerInput.disabled = true;
+    }
+
+    gamePlayArea?.classList.add('hidden');
+    gameOverArea?.classList.add('hidden');
+    gameStartScreen?.classList.remove('hidden');
+}
+
 function switchMiniGameTab(mode) {
     const isKantin = mode === 'kantin';
     const kantinArea = document.getElementById('kantinGameArea');
     const mathArea = document.getElementById('mathGameArea');
+    const currentArea = kantinArea && !kantinArea.classList.contains('hidden') ? kantinArea : mathArea;
+    const targetArea = isKantin ? kantinArea : mathArea;
 
-    kantinArea?.classList.toggle('hidden', !isKantin);
-    mathArea?.classList.toggle('hidden', isKantin);
     document.getElementById('tabKantin')?.classList.toggle('active', isKantin);
     document.getElementById('tabSpeedMath')?.classList.toggle('active', !isKantin);
 
-    const activeCard = (isKantin ? kantinArea : mathArea)?.querySelector('.game-card-box');
-    replayAnimation(activeCard, 'game-card-box', 300);
+    resetKantinToStart();
+    resetMathToStart();
 
-    if (isKantin && timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    } else if (!isKantin) {
-        stopKantinLoops();
-    }
-
+    clearTimeout(tabSwitchTimeout);
     syncMinigameHeader(mode);
     displayLeaderboard(mode);
+
+    const currentCard = currentArea?.querySelector('.game-card-box');
+    const finishSwitch = () => {
+        kantinArea?.classList.toggle('hidden', !isKantin);
+        mathArea?.classList.toggle('hidden', isKantin);
+
+        const targetCard = targetArea?.querySelector('.game-card-box');
+        if (targetCard) {
+            targetCard.classList.remove('is-leaving');
+            replayAnimation(targetCard, 'game-card-box', 300);
+        }
+    };
+
+    if (currentCard && currentArea !== targetArea) {
+        currentCard.classList.add('is-leaving');
+        tabSwitchTimeout = setTimeout(() => {
+            currentCard.classList.remove('is-leaving');
+            finishSwitch();
+        }, 200);
+    } else {
+        finishSwitch();
+    }
 }
 
 async function displayLeaderboard(mode = activeLeaderboardMode) {
