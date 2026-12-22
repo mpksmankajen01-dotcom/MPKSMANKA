@@ -596,13 +596,13 @@ const KANTIN_COMMENTS_WRONG = [
 ];
 
 function getKantinDifficulty(scoreValue = kantinScore) {
-    if (scoreValue >= 10) {
+    if (scoreValue >= 20) {
         return { level: 4, label: 'Level 4 (Rush Hour)', minItems: 3, maxItems: 5, extraPrepSec: 2, maxTray: 7 };
     }
-    if (scoreValue >= 6) {
+    if (scoreValue >= 15) {
         return { level: 3, label: 'Level 3 (Padat)', minItems: 3, maxItems: 4, extraPrepSec: 1, maxTray: 6 };
     }
-    if (scoreValue >= 3) {
+    if (scoreValue >= 10) {
         return { level: 2, label: 'Level 2 (Ramai)', minItems: 2, maxItems: 4, extraPrepSec: 1, maxTray: 6 };
     }
     return { level: 1, label: 'Level 1 (Santai)', minItems: 2, maxItems: 3, extraPrepSec: 0, maxTray: 6 };
