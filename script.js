@@ -570,7 +570,7 @@ async function displayLeaderboard(mode = activeLeaderboardMode) {
 // =========================================
 // 6. MINI GAME BANTU IBU KANTIN
 // =========================================
-const KANTIN_BONUS_SEC = 4;
+const KANTIN_BONUS_SEC = 2;
 const KANTIN_PENALTY_SEC = 2;
 
 const KANTIN_AVATARS = ['🧑‍🎓', '👩‍🎓', '🧑‍🦱', '👩🏽‍🎓', '🧑🏻‍🎓'];
@@ -594,6 +594,24 @@ const KANTIN_COMMENTS_WRONG = [
     '“Wah, bukan pesanan aku nih.”',
     '“Cek lagi ya, nampannya belum pas.”'
 ];
+
+function getKantinDifficulty(scoreValue = kantinScore) {
+    if (scoreValue >= 10) {
+        return { level: 4, label: 'Level 4 (Rush Hour)', minItems: 3, maxItems: 5, extraPrepSec: 2, maxTray: 7 };
+    }
+    if (scoreValue >= 6) {
+        return { level: 3, label: 'Level 3 (Padat)', minItems: 3, maxItems: 4, extraPrepSec: 1, maxTray: 6 };
+    }
+    if (scoreValue >= 3) {
+        return { level: 2, label: 'Level 2 (Ramai)', minItems: 2, maxItems: 4, extraPrepSec: 1, maxTray: 6 };
+    }
+    return { level: 1, label: 'Level 1 (Santai)', minItems: 2, maxItems: 3, extraPrepSec: 0, maxTray: 6 };
+}
+
+function getKantinEffectivePrepSec(item, scoreValue = kantinScore) {
+    const diff = getKantinDifficulty(scoreValue);
+    return Math.max(1, Number(item.prepSec || 2) + diff.extraPrepSec);
+}
 
 let kantinScore = 0;
 let kantinTimeLeft = 35;
@@ -692,7 +710,7 @@ function startKantinCookingLoop() {
 function restockAllKantin() {
     KANTIN_MENU.forEach(item => {
         if ((kantinStock[item.id] || 0) < item.maxStock && !kantinCooking[item.id]) {
-            startKantinCookingItem(item.id, item.prepSec);
+            startKantinCookingItem(item.id, getKantinEffectivePrepSec(item, kantinScore));
         }
     });
     renderKantinMenu();
@@ -701,7 +719,8 @@ function restockAllKantin() {
 function generateKantinOrder() {
     randomizeKantinCustomer();
     setKantinCustomerComment('');
-    const count = Math.floor(Math.random() * 2) + 2;
+    const diff = getKantinDifficulty(kantinScore);
+    const count = Math.floor(Math.random() * (diff.maxItems - diff.minItems + 1)) + diff.minItems;
     kantinTargetOrder = [];
     for (let i = 0; i < count; i++) kantinTargetOrder.push(pickRandom(KANTIN_MENU).id);
     kantinTray = [];
@@ -724,11 +743,12 @@ function handleKantinMenuClick(id) {
     if (!item) return;
 
     const currentStock = kantinStock[id] || 0;
+    const diff = getKantinDifficulty(kantinScore);
 
     if (currentStock > 0 && !kantinCookingLockedZero[id]) {
-        if (kantinTray.length >= 6) {
+        if (kantinTray.length >= diff.maxTray) {
             if (feedback) {
-                feedback.textContent = 'Nampan penuh (maks. 6 item). Sajikan atau kosongkan dulu.';
+                feedback.textContent = `Nampan penuh (maks. ${diff.maxTray} item). Sajikan atau kosongkan dulu.`;
                 feedback.style.color = '#dc2626';
             }
             return;
@@ -746,14 +766,15 @@ function handleKantinMenuClick(id) {
     }
 
     if (!kantinCooking[id]) {
+        const effPrep = getKantinEffectivePrepSec(item, kantinScore);
         kantinStock[id] = 0;
-        startKantinCookingItem(item.id, item.prepSec);
+        startKantinCookingItem(item.id, effPrep);
         lastPickedKantinId = id;
         if (feedback) {
-            feedback.textContent = `Stok ${item.label} habis (tetap 0). Memulai masak/isi ulang ${item.prepSec}s — belum masuk nampan.`;
+            feedback.textContent = `Stok ${item.label} habis (tetap 0). Memulai masak/isi ulang ${effPrep}s — belum masuk nampan.`;
             feedback.style.color = '#b45309';
         }
-        setKantinCustomerComment(`“Ditunggu ya, ${item.label} lagi disiapkan (${item.prepSec}s).”`, '');
+        setKantinCustomerComment(`“Ditunggu ya, ${item.label} lagi disiapkan (${effPrep}s).”`, '');
         renderKantinMenu();
         return;
     }
@@ -773,6 +794,7 @@ function renderKantinMenu() {
         const cookingLeft = kantinCooking[item.id];
         const stock = cookingLeft ? 0 : (kantinStock[item.id] || 0);
         const isEmpty = stock <= 0 && !cookingLeft;
+        const effPrep = getKantinEffectivePrepSec(item, kantinScore);
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -788,12 +810,12 @@ function renderKantinMenu() {
         let pct = 0;
 
         if (cookingLeft) {
-            const total = Math.max(1, kantinCookTotal[item.id] || item.prepSec || 1);
+            const total = Math.max(1, kantinCookTotal[item.id] || effPrep || 1);
             pct = Math.max(0, Math.min(100, Math.round(((total - cookingLeft) / total) * 100)));
             statusText = `Stok: 0 · ${cookingLeft}s`;
             badgeInner = `<span class="kantin-item-badge">MEMASAK</span>`;
         } else if (isEmpty) {
-            statusText = `Stok: 0 · Klik (${item.prepSec}s)`;
+            statusText = `Stok: 0 · Klik (${effPrep}s)`;
             badgeInner = `<span class="kantin-item-badge">STOK HABIS</span>`;
         }
 
@@ -840,8 +862,18 @@ function updateKantinTraySummary() {
         el.textContent = 'Kosong';
         return;
     }
-    el.textContent = kantinTray
-        .map(id => (KANTIN_MENU.find(m => m.id === id) || { label: id }).label)
+
+    const counts = {};
+    kantinTray.forEach(id => {
+        counts[id] = (counts[id] || 0) + 1;
+    });
+
+    el.textContent = Object.keys(counts)
+        .map(id => {
+            const cfg = KANTIN_MENU.find(m => m.id === id);
+            const label = cfg ? cfg.label : id;
+            return counts[id] > 1 ? `${label} ×${counts[id]}` : label;
+        })
         .join(', ');
 }
 
@@ -857,10 +889,11 @@ function serveKantinOrder() {
     if (isMatch) {
         kantinScore++;
         kantinTimeLeft += KANTIN_BONUS_SEC;
+        const diff = getKantinDifficulty(kantinScore);
         setKantinCustomerComment(pickRandom(KANTIN_COMMENTS_OK), 'is-ok');
         triggerKantinTimeDelta(KANTIN_BONUS_SEC);
         if (feedback) {
-            feedback.textContent = `✓ Pesanan pas! +${KANTIN_BONUS_SEC}s`;
+            feedback.textContent = `✓ Pesanan pas! +${KANTIN_BONUS_SEC}s (${diff.label})`;
             feedback.style.color = '#15803d';
         }
     } else {
