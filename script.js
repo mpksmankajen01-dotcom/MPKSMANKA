@@ -460,6 +460,7 @@ function resetKantinToStart() {
     kantinTray = [];
     kantinStock = {};
     kantinCooking = {};
+    kantinCookingLockedZero = {};
     setKantinCustomerComment('');
 
     const scoreEl = document.getElementById('kantinScore');
@@ -517,23 +518,23 @@ function switchMiniGameTab(mode) {
     displayLeaderboard(mode);
 
     const currentCard = currentArea?.querySelector('.game-card-box');
+    const targetCard = targetArea?.querySelector('.game-card-box');
+
     const finishSwitch = () => {
+        if (currentCard) currentCard.classList.remove('is-leaving', 'is-entering');
         kantinArea?.classList.toggle('hidden', !isKantin);
         mathArea?.classList.toggle('hidden', isKantin);
 
-        const targetCard = targetArea?.querySelector('.game-card-box');
         if (targetCard) {
             targetCard.classList.remove('is-leaving');
-            replayAnimation(targetCard, 'game-card-box', 300);
+            replayAnimation(targetCard, 'is-entering', 300);
         }
     };
 
-    if (currentCard && currentArea !== targetArea) {
+    if (currentCard && targetCard && currentArea !== targetArea) {
+        currentCard.classList.remove('is-entering');
         currentCard.classList.add('is-leaving');
-        tabSwitchTimeout = setTimeout(() => {
-            currentCard.classList.remove('is-leaving');
-            finishSwitch();
-        }, 200);
+        tabSwitchTimeout = setTimeout(finishSwitch, 200);
     } else {
         finishSwitch();
     }
@@ -569,13 +570,16 @@ async function displayLeaderboard(mode = activeLeaderboardMode) {
 // =========================================
 // 6. MINI GAME BANTU IBU KANTIN
 // =========================================
+const KANTIN_BONUS_SEC = 4;
+const KANTIN_PENALTY_SEC = 2;
+
 const KANTIN_AVATARS = ['🧑‍🎓', '👩‍🎓', '🧑‍🦱', '👩🏽‍🎓', '🧑🏻‍🎓'];
 const KANTIN_MENU = [
     { id: 'nasi_goreng', label: '🍛 Nasi Goreng', prepSec: 3, maxStock: 3 },
     { id: 'mie_ayam', label: '🍜 Mie Ayam', prepSec: 3, maxStock: 3 },
     { id: 'gorengan', label: '🥟 Gorengan', prepSec: 2, maxStock: 5 },
-    { id: 'es_teh', label: '🧋 Es Teh', prepSec: 0, maxStock: 6 },
-    { id: 'air_mineral', label: '💧 Air Mineral', prepSec: 0, maxStock: 6 },
+    { id: 'es_teh', label: '🧋 Es Teh', prepSec: 2, maxStock: 6 },
+    { id: 'air_mineral', label: '💧 Air Mineral', prepSec: 2, maxStock: 6 },
     { id: 'roti', label: '🥐 Roti Bakar', prepSec: 2, maxStock: 4 }
 ];
 
@@ -600,6 +604,7 @@ let kantinTray = [];
 let kantinStock = {};
 let kantinCooking = {};
 let kantinCookTotal = {};
+let kantinCookingLockedZero = {};
 let kantinCommentTimeout = null;
 let kantinServingLock = false;
 let lastPickedKantinId = null;
@@ -616,15 +621,21 @@ function initKantinStock() {
     kantinStock = {};
     kantinCooking = {};
     kantinCookTotal = {};
+    kantinCookingLockedZero = {};
     KANTIN_MENU.forEach(item => {
-        kantinStock[item.id] = item.prepSec === 0 ? item.maxStock : 1;
+        kantinStock[item.id] = item.id === 'es_teh' || item.id === 'air_mineral' ? item.maxStock : 1;
     });
 }
 
 function startKantinCookingItem(id, prepSec) {
-    if (!prepSec || prepSec <= 0 || kantinCooking[id]) return;
-    kantinCooking[id] = prepSec;
-    kantinCookTotal[id] = prepSec;
+    const sec = Math.max(1, Number(prepSec) || 2);
+    if (kantinCooking[id]) return;
+    if ((kantinStock[id] || 0) <= 0) {
+        kantinStock[id] = 0;
+        kantinCookingLockedZero[id] = true;
+    }
+    kantinCooking[id] = sec;
+    kantinCookTotal[id] = sec;
 }
 
 function setKantinCustomerComment(text, tone = '') {
@@ -668,6 +679,7 @@ function startKantinCookingLoop() {
             if (kantinCooking[id] <= 0) {
                 delete kantinCooking[id];
                 delete kantinCookTotal[id];
+                delete kantinCookingLockedZero[id];
                 const cfg = KANTIN_MENU.find(m => m.id === id);
                 const cap = cfg ? cfg.maxStock : 5;
                 kantinStock[id] = Math.min(cap, (kantinStock[id] || 0) + 1);
@@ -679,7 +691,7 @@ function startKantinCookingLoop() {
 
 function restockAllKantin() {
     KANTIN_MENU.forEach(item => {
-        if (item.prepSec > 0 && (kantinStock[item.id] || 0) < item.maxStock && !kantinCooking[item.id]) {
+        if ((kantinStock[item.id] || 0) < item.maxStock && !kantinCooking[item.id]) {
             startKantinCookingItem(item.id, item.prepSec);
         }
     });
@@ -711,7 +723,9 @@ function handleKantinMenuClick(id) {
     const feedback = document.getElementById('kantinFeedback');
     if (!item) return;
 
-    if ((kantinStock[id] || 0) > 0) {
+    const currentStock = kantinStock[id] || 0;
+
+    if (currentStock > 0 && !kantinCookingLockedZero[id]) {
         if (kantinTray.length >= 6) {
             if (feedback) {
                 feedback.textContent = 'Nampan penuh (maks. 6 item). Sajikan atau kosongkan dulu.';
@@ -719,7 +733,7 @@ function handleKantinMenuClick(id) {
             }
             return;
         }
-        kantinStock[id] -= 1;
+        kantinStock[id] = currentStock - 1;
         kantinTray.push(id);
         lastPickedKantinId = id;
         if (feedback) {
@@ -731,20 +745,21 @@ function handleKantinMenuClick(id) {
         return;
     }
 
-    if (item.prepSec > 0 && !kantinCooking[id]) {
+    if (!kantinCooking[id]) {
+        kantinStock[id] = 0;
         startKantinCookingItem(item.id, item.prepSec);
         lastPickedKantinId = id;
         if (feedback) {
-            feedback.textContent = `Stok habis! Memulai masak ${item.label} (${item.prepSec}s) — belum masuk nampan.`;
+            feedback.textContent = `Stok ${item.label} habis (tetap 0). Memulai masak/isi ulang ${item.prepSec}s — belum masuk nampan.`;
             feedback.style.color = '#b45309';
         }
-        setKantinCustomerComment(`“Ditunggu ya, ${item.label} lagi dimasak (${item.prepSec}s).”`, '');
+        setKantinCustomerComment(`“Ditunggu ya, ${item.label} lagi disiapkan (${item.prepSec}s).”`, '');
         renderKantinMenu();
         return;
     }
 
-    if (kantinCooking[id] && feedback) {
-        feedback.textContent = `${item.label} masih dimasak (${kantinCooking[id]}s lagi), tunggu matang dulu.`;
+    if (feedback) {
+        feedback.textContent = `${item.label} masih disiapkan (${kantinCooking[id]}s lagi), stok tetap 0.`;
         feedback.style.color = '#475569';
     }
 }
@@ -755,8 +770,8 @@ function renderKantinMenu() {
     grid.innerHTML = '';
 
     KANTIN_MENU.forEach(item => {
-        const stock = kantinStock[item.id] || 0;
         const cookingLeft = kantinCooking[item.id];
+        const stock = cookingLeft ? 0 : (kantinStock[item.id] || 0);
         const isEmpty = stock <= 0 && !cookingLeft;
 
         const btn = document.createElement('button');
@@ -769,21 +784,27 @@ function renderKantinMenu() {
         ].filter(Boolean).join(' ');
 
         let statusText = `Stok: ${stock}`;
-        let badgeHtml = '';
-        let progressHtml = '';
+        let badgeInner = '';
+        let pct = 0;
 
         if (cookingLeft) {
             const total = Math.max(1, kantinCookTotal[item.id] || item.prepSec || 1);
-            const pct = Math.max(0, Math.min(100, Math.round(((total - cookingLeft) / total) * 100)));
-            statusText = `Sisa ${cookingLeft}s · ${pct}%`;
-            badgeHtml = `<span class="kantin-item-badge">MEMASAK</span>`;
-            progressHtml = `<div class="kantin-cook-track" aria-hidden="true"><div class="kantin-cook-fill" style="width:${pct}%;"></div></div>`;
+            pct = Math.max(0, Math.min(100, Math.round(((total - cookingLeft) / total) * 100)));
+            statusText = `Stok: 0 · ${cookingLeft}s`;
+            badgeInner = `<span class="kantin-item-badge">MEMASAK</span>`;
         } else if (isEmpty) {
-            statusText = `Habis · Klik masak (${item.prepSec}s)`;
-            badgeHtml = `<span class="kantin-item-badge">STOK HABIS</span>`;
+            statusText = `Stok: 0 · Klik (${item.prepSec}s)`;
+            badgeInner = `<span class="kantin-item-badge">STOK HABIS</span>`;
         }
 
-        btn.innerHTML = `${escapeHtml(item.label)}<span class="kantin-item-meta">${escapeHtml(statusText)}</span>${badgeHtml}${progressHtml}`;
+        btn.innerHTML = `
+            <span>${escapeHtml(item.label)}</span>
+            <span class="kantin-item-meta">${escapeHtml(statusText)}</span>
+            <span class="kantin-item-badge-slot">${badgeInner}</span>
+            <div class="kantin-cook-track" aria-hidden="true">
+                <div class="kantin-cook-fill" style="width:${pct}%;"></div>
+            </div>
+        `;
         btn.onclick = () => handleKantinMenuClick(item.id);
         grid.appendChild(btn);
     });
@@ -802,6 +823,7 @@ function renderKantinMenu() {
 function clearKantinTray() {
     if (kantinServingLock) return;
     kantinTray.forEach(id => {
+        if (kantinCookingLockedZero[id] || kantinCooking[id]) return;
         const cfg = KANTIN_MENU.find(m => m.id === id);
         const cap = cfg ? cfg.maxStock : 6;
         kantinStock[id] = Math.min(cap, (kantinStock[id] || 0) + 1);
@@ -834,22 +856,23 @@ function serveKantinOrder() {
 
     if (isMatch) {
         kantinScore++;
-        kantinTimeLeft += 4;
+        kantinTimeLeft += KANTIN_BONUS_SEC;
         setKantinCustomerComment(pickRandom(KANTIN_COMMENTS_OK), 'is-ok');
-        triggerKantinTimeDelta(4);
+        triggerKantinTimeDelta(KANTIN_BONUS_SEC);
         if (feedback) {
-            feedback.textContent = '✓ Pesanan pas! +4s';
+            feedback.textContent = `✓ Pesanan pas! +${KANTIN_BONUS_SEC}s`;
             feedback.style.color = '#15803d';
         }
     } else {
-        kantinTimeLeft = Math.max(0, kantinTimeLeft - 2);
+        kantinTimeLeft = Math.max(0, kantinTimeLeft - KANTIN_PENALTY_SEC);
         setKantinCustomerComment(pickRandom(KANTIN_COMMENTS_WRONG), 'is-warn');
-        triggerKantinTimeDelta(-2);
+        triggerKantinTimeDelta(-KANTIN_PENALTY_SEC);
         if (feedback) {
-            feedback.textContent = '✕ Kurang tepat! -2s';
+            feedback.textContent = `✕ Kurang tepat! -${KANTIN_PENALTY_SEC}s`;
             feedback.style.color = '#dc2626';
         }
         kantinTray.forEach(id => {
+            if (kantinCookingLockedZero[id] || kantinCooking[id]) return;
             const cfg = KANTIN_MENU.find(m => m.id === id);
             const cap = cfg ? cfg.maxStock : 6;
             kantinStock[id] = Math.min(cap, (kantinStock[id] || 0) + 1);
