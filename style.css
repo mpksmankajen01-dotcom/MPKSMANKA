@@ -1595,11 +1595,169 @@ input:checked + .slider:before { transform: translateX(24px); }
     .filter-buttons { gap: 6px; }
     .filter-btn { padding: 7px 12px; font-size: 0.78rem; }
     .gallery-ticker-container.grid-mode .gallery-track { grid-template-columns: 1fr; }
-    .game-card-box { padding: 20px 14px; }
-    .game-answer-bar { gap: 8px; }
-    .game-answer-input { padding: 11px 10px; font-size: 1.05rem; }
-    .game-submit-btn { padding: 0 14px; font-size: 0.9rem; }
-    .game-question-text { font-size: 1.65rem; }
-    .keypad-btn { padding: 12px 8px; font-size: 1.05rem; }
+
+    .game-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .game-card-box {
+        padding: 14px 12px;
+        border-radius: 18px;
+    }
+
+    .game-top-bar {
+        gap: 6px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+    }
+
+    .game-score-badge,
+    .game-timer-badge {
+        padding: 5px 10px;
+        font-size: 0.76rem;
+    }
+
+    /* Bantu Ibu Kantin */
+    .kantin-customer-row {
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .kantin-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        font-size: 1.3rem;
+    }
+
+    .kantin-speech-bubble {
+        min-height: 74px;
+        padding: 8px 10px;
+        border-radius: 12px;
+    }
+
+    .kantin-speech-bubble .event-badge {
+        font-size: 0.64rem;
+        padding: 2px 8px;
+        margin-bottom: 4px;
+    }
+
+    .kantin-chips {
+        gap: 5px;
+        margin-top: 5px;
+        min-height: 24px;
+    }
+
+    .kantin-chip {
+        padding: 3px 8px;
+        font-size: 0.72rem;
+    }
+
+    .kantin-comment-text {
+        margin-top: 5px;
+        font-size: 0.74rem;
+        min-height: 1.2em;
+    }
+
+    .kantin-stock-bar {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .kantin-tray-label {
+        font-size: 0.78rem;
+        min-height: 2.2em;
+        margin-bottom: 8px;
+    }
+
+    .kantin-menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .kantin-item-btn {
+        min-height: 82px;
+        padding: 7px 5px;
+        border-radius: 11px;
+        font-size: 0.74rem;
+    }
+
+    .kantin-item-meta {
+        font-size: 0.63rem;
+        margin-top: 1px;
+    }
+
+    .kantin-item-badge-slot {
+        min-height: 17px;
+        margin-top: 2px;
+    }
+
+    .kantin-item-badge {
+        font-size: 0.58rem;
+        padding: 1px 5px;
+    }
+
+    .kantin-cook-track {
+        height: 4px;
+        margin-top: 4px;
+    }
+
+    .kantin-actions .btn-outline,
+    .kantin-actions .btn-primary {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+    }
+
+    #kantinFeedback {
+        font-size: 0.76rem;
+        min-height: 1.2em;
+        margin-bottom: 4px;
+    }
+
+    /* Speed Math */
+    .game-question-text { font-size: 1.45rem; }
+
+    .game-answer-bar {
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .game-answer-input {
+        padding: 9px 8px;
+        font-size: 1rem;
+        border-radius: 11px;
+    }
+
+    .game-submit-btn {
+        padding: 0 12px;
+        font-size: 0.82rem;
+        border-radius: 11px;
+    }
+
+    .game-keypad-grid { gap: 6px; }
+
+    .keypad-btn {
+        padding: 10px 6px;
+        font-size: 0.98rem;
+        border-radius: 11px;
+    }
+
+    /* Papan Rangking */
+    #persistentLeaderboard { font-size: 0.82rem; }
+
+    .leaderboard-row-item {
+        padding: 5px 8px;
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 400px) {
     .kantin-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .game-top-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 }
