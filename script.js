@@ -416,14 +416,16 @@ function syncMinigameHeader(mode) {
 }
 
 function filterLeaderboardByMode(rows, mode) {
-    return (Array.isArray(rows) ? rows : []).filter(item => {
-        const rawName = String(item.name || '');
-        const isKantinRow = item.game === 'kantin' || /^\[kantin\]/i.test(rawName);
-        return mode === 'kantin' ? isKantinRow : !isKantinRow;
-    });
+    return (Array.isArray(rows) ? rows : [])
+        .filter(item => {
+            const rawName = String(item.name || '');
+            const isKantinRow = item.game === 'kantin' || /^\[kantin\]/i.test(rawName);
+            return mode === 'kantin' ? isKantinRow : !isKantinRow;
+        })
+        .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
 }
 
-function renderLeaderboardRows(rows, mode) {
+function renderLeaderboardRows(rows, mode, limit = 5) {
     if (!leaderboardList) return;
     const filtered = filterLeaderboardByMode(rows, mode);
 
@@ -433,7 +435,7 @@ function renderLeaderboardRows(rows, mode) {
     }
 
     leaderboardList.innerHTML = '';
-    filtered.slice(0, 5).forEach((item, index) => {
+    filtered.slice(0, limit).forEach((item, index) => {
         const cleanName = String(item.name || '').replace(/^\[kantin\]\s*/i, '');
         const li = document.createElement('li');
         li.className = 'leaderboard-row-item';
@@ -780,7 +782,7 @@ function handleKantinMenuClick(id) {
     }
 
     if (feedback) {
-        feedback.textContent = `${item.label} masih disiapkan (${kantinCooking[id]}s lagi), stok tetap 0.`;
+        feedback.textContent = `${item.label} masih disiapkan (${kantinCooking[id]}s lagi).`;
         feedback.style.color = '#475569';
     }
 }
@@ -1012,7 +1014,6 @@ async function saveKantinScore() {
             });
         }
         leaderboardCache.push({ game: 'kantin', name: `[Kantin] ${name}`, score: kantinScore });
-        leaderboardCache.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
         renderLeaderboardRows(leaderboardCache, 'kantin');
 
         if (input) input.value = '';
@@ -1260,6 +1261,7 @@ async function saveScore() {
 
     const formData = new URLSearchParams();
     formData.append('type', 'leaderboard');
+    formData.append('game', 'math');
     formData.append('name', name);
     formData.append('score', score);
 
@@ -1273,7 +1275,6 @@ async function saveScore() {
             });
         }
         leaderboardCache.push({ game: 'math', name, score });
-        leaderboardCache.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
         renderLeaderboardRows(leaderboardCache, 'math');
 
         if (playerNameInput) playerNameInput.value = "";
