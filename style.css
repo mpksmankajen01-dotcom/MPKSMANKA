@@ -830,18 +830,22 @@ body {
 .game-container { max-width: 750px; margin: 0 auto; }
 
 .game-card-box {
+    opacity: 1;
     background: linear-gradient(135deg, var(--sky-50), var(--white));
     border: 2px solid var(--logo-gold);
     border-radius: 24px;
     padding: 35px;
     box-shadow: var(--shadow-soft);
-    animation: gameCardFadeIn 0.28s ease-out;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.game-card-box.is-entering {
+    animation: gameCardFadeIn 0.28s ease-out both;
 }
 
 .game-card-box.is-leaving {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
-    transition: opacity 0.2s ease, transform 0.2s ease;
     pointer-events: none;
 }
 
@@ -1018,7 +1022,7 @@ body {
     animation: shakeSoft 0.45s ease;
 }
 
-/* Bantu Ibu Kantin + Animasi + Progress Masak */
+/* Bantu Ibu Kantin + Posisi Tombol Tetap + Progress Masak */
 .kantin-customer-row {
     display: flex;
     align-items: center;
@@ -1044,6 +1048,7 @@ body {
 .kantin-speech-bubble {
     flex: 1;
     min-width: 0;
+    min-height: 92px;
     background: var(--white);
     border: 1.5px solid var(--logo-gold);
     border-radius: 16px;
@@ -1080,6 +1085,7 @@ body {
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
+    min-height: 30px;
 }
 
 .kantin-chip {
@@ -1103,7 +1109,7 @@ body {
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--logo-blue-dark);
-    min-height: 1.2em;
+    min-height: 1.35em;
 }
 
 .kantin-comment-text.is-ok { color: #15803d; }
@@ -1122,6 +1128,7 @@ body {
     font-size: 0.92rem;
     color: var(--text-muted);
     margin-bottom: 12px;
+    min-height: 2.6em;
 }
 
 .kantin-menu-grid {
@@ -1134,7 +1141,12 @@ body {
 .kantin-item-btn {
     position: relative;
     overflow: hidden;
-    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 102px;
+    padding: 10px 8px;
     border-radius: 14px;
     border: 1.5px solid var(--sky-200);
     background: var(--white);
@@ -1143,10 +1155,10 @@ body {
     font-size: 0.88rem;
     cursor: pointer;
     touch-action: manipulation;
-    transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.kantin-item-btn:active { transform: scale(0.95); }
+.kantin-item-btn:active { transform: none; }
 
 .kantin-item-btn.is-empty {
     border-style: dashed;
@@ -1162,7 +1174,6 @@ body {
 .kantin-item-btn.is-picked {
     border-color: var(--logo-blue);
     background: var(--sky-100);
-    animation: pulseSoft 0.28s ease;
 }
 
 .kantin-item-meta {
@@ -1170,11 +1181,20 @@ body {
     font-size: 0.74rem;
     color: var(--text-muted);
     margin-top: 2px;
+    min-height: 1.15em;
+    white-space: nowrap;
+}
+
+.kantin-item-badge-slot {
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3px;
 }
 
 .kantin-item-badge {
     display: inline-block;
-    margin-top: 4px;
     padding: 2px 7px;
     border-radius: 999px;
     font-size: 0.68rem;
@@ -1192,11 +1212,15 @@ body {
     position: relative;
     width: 100%;
     height: 6px;
-    margin-top: 7px;
+    margin-top: 6px;
     border-radius: 999px;
     background: rgba(27, 107, 179, 0.14);
     overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.15s ease;
 }
+
+.kantin-item-btn.is-cooking .kantin-cook-track { opacity: 1; }
 
 .kantin-cook-fill {
     height: 100%;
@@ -1204,6 +1228,14 @@ body {
     border-radius: 999px;
     background: linear-gradient(90deg, var(--logo-gold), var(--logo-blue));
     transition: width 0.35s linear;
+}
+
+#kantinFeedback {
+    min-height: 1.4em;
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 700;
 }
 
 .kantin-actions {
