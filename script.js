@@ -578,9 +578,9 @@ const KANTIN_MENU = [
     { id: 'nasi_goreng', label: '🍛 Nasi Goreng', prepSec: 3, maxStock: 3 },
     { id: 'mie_ayam', label: '🍜 Mie Ayam', prepSec: 3, maxStock: 3 },
     { id: 'gorengan', label: '🥟 Gorengan', prepSec: 2, maxStock: 5 },
-    { id: 'es_teh', label: '🧋 Es Teh', prepSec: 2, maxStock: 6 },
+    { id: 'es_teh', label: '🥤 Es Teh', prepSec: 2, maxStock: 6 },
     { id: 'air_mineral', label: '💧 Air Mineral', prepSec: 2, maxStock: 6 },
-    { id: 'roti', label: '🥐 Roti Bakar', prepSec: 2, maxStock: 4 }
+    { id: 'roti', label: '🥖 Roti', prepSec: 2, maxStock: 4 }
 ];
 
 const KANTIN_COMMENTS_OK = [
@@ -771,7 +771,7 @@ function handleKantinMenuClick(id) {
         startKantinCookingItem(item.id, effPrep);
         lastPickedKantinId = id;
         if (feedback) {
-            feedback.textContent = `Stok ${item.label} habis (tetap 0). Memulai masak/isi ulang ${effPrep}s — belum masuk nampan.`;
+            feedback.textContent = `Stok ${item.label} habis. Memulai masak/isi ulang ${effPrep}s — belum masuk nampan.`;
             feedback.style.color = '#b45309';
         }
         setKantinCustomerComment(`“Ditunggu ya, ${item.label} lagi disiapkan (${effPrep}s).”`, '');
