@@ -1688,7 +1688,7 @@ input:checked + .slider:before { transform: translateX(24px); }
     .kantin-stock-bar {
         gap: 6px;
         flex-wrap: nowrap;
-        height: 52px;
+        height: 68px;
         margin-bottom: 8px;
     }
 
