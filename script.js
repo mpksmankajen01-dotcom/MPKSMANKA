@@ -570,7 +570,7 @@ async function displayLeaderboard(mode = activeLeaderboardMode) {
 // =========================================
 // 6. MINI GAME BANTU IBU KANTIN
 // =========================================
-const KANTIN_BONUS_SEC = 2;
+const KANTIN_BONUS_SEC = 4;
 const KANTIN_PENALTY_SEC = 2;
 
 const KANTIN_AVATARS = ['🧑‍🎓', '👩‍🎓', '🧑‍🦱', '👩🏽‍🎓', '🧑🏻‍🎓'];
